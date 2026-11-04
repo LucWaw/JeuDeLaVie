@@ -24,7 +24,7 @@ Contact
 
 Si vous avez des questions ou des préoccupations concernant cette politique de confidentialité, veuillez nous contacter à :
 
-Adresse e-mail : luc.allau@gmail.com
+Adresse e-mail : lucwaw.coding@gmail.com
 
 Acceptation
 
