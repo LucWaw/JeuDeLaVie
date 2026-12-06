@@ -3,6 +3,11 @@ package kmp.project.gameoflife.ui.board
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -65,7 +70,16 @@ fun Board(
     val colorSurface = MaterialTheme.colorScheme.surface
     val colorOutline = MaterialTheme.colorScheme.outline
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize().background(colorSurface), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colorSurface)
+            // Keep the board out of the side areas where a swipe triggers the system back
+            // gesture, so a stroke can start on the edge of the grid without leaving the app.
+            // The width of these areas depends on the device and its gesture settings.
+            .windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.Center
+    ) {
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
 
