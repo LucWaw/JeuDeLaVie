@@ -4,9 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,11 +19,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import kmp.project.gameoflife.ui.GameUiState
 import kmp.project.gameoflife.ui.draganddrop.CustomDropTarget
 import kotlin.math.abs
@@ -66,7 +64,6 @@ fun Board(
     val colorPrimary = MaterialTheme.colorScheme.primary
     val colorSurface = MaterialTheme.colorScheme.surface
     val colorOutline = MaterialTheme.colorScheme.outline
-    val density = LocalDensity.current
 
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(colorSurface), contentAlignment = Alignment.Center) {
         val widthPx = constraints.maxWidth
@@ -78,8 +75,14 @@ fun Board(
         } else 0
 
         if (baseTileSize > 0) {
-            val geometry = BoardGeometry(rows, columns, baseTileSize.toFloat())
-            val maxScale = BoardCamera.maxScale(geometry, widthPx.toFloat(), heightPx.toFloat())
+            val geometry = BoardGeometry(
+                rows = rows,
+                columns = columns,
+                baseTileSize = baseTileSize.toFloat(),
+                viewportWidth = widthPx.toFloat(),
+                viewportHeight = heightPx.toFloat(),
+            )
+            val maxScale = BoardCamera.maxScale(geometry)
             // The stored camera may come from another screen size (rotation): keep it valid here.
             val visibleCamera = camera.constrained(geometry, maxScale)
 
@@ -89,14 +92,17 @@ fun Board(
             val currentMaxScale by rememberUpdatedState(maxScale)
             val currentOnCameraChange by rememberUpdatedState(onCameraChange)
 
+            // Size of the whole grid at scale 1, used to size the pattern previews.
+            LaunchedEffect(geometry.width, geometry.height) {
+                gridChange(Size(geometry.width, geometry.height))
+            }
+
+            // The board takes the whole area, so that the zoomed grid can use all of it.
             CustomDropTarget(
-                modifier = Modifier
-                    .size(
-                        width = with(density) { geometry.width.toDp() },
-                        height = with(density) { geometry.height.toDp() }
-                    )
-                    .onSizeChanged { gridChange(it.toSize()) },
+                modifier = Modifier.fillMaxSize(),
                 onDropPattern = { pattern, dropOffset ->
+                    // Only drops on the grid itself place a pattern.
+                    if (currentCamera.cellAt(dropOffset, geometry) == null) return@CustomDropTarget
                     val (rawDropRow, rawDropCol) = currentCamera.rawCellAt(dropOffset, geometry)
 
                     val rowOffset = pattern.gridSize - 1
@@ -165,7 +171,14 @@ fun Board(
                             awaitPointerEventScope {
                                 while (true) {
                                     val event = awaitPointerEvent()
-                                    val position = event.changes.first().position
+                                    val change = event.changes.first()
+                                    // Hover only makes sense with a mouse: on a touch screen
+                                    // the highlight would just follow the finger.
+                                    if (change.type != PointerType.Mouse) {
+                                        hoverCell = null
+                                        continue
+                                    }
+                                    val position = change.position
                                     when (event.type) {
                                         PointerEventType.Move, PointerEventType.Enter -> {
                                             hoverCell = currentCamera.cellAt(position, geometry)

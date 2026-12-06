@@ -171,36 +171,74 @@ class BoardCameraTest {
         assertTrue(BoardCamera(scale = 1.5f).isZoomed)
     }
 
+    // --- Viewport bigger than the grid ---
+
+    // Same grid (400 x 200 px at scale 1) in a 400 x 400 px viewport.
+    private val tallViewport = geometry.copy(viewportWidth = 400f, viewportHeight = 400f)
+
+    @Test
+    fun constrained_atScaleOne_centresTheGridInTheViewport() {
+        val camera = BoardCamera().constrained(tallViewport, maxScale = 10f)
+
+        // 40 rows fit in the viewport for 20 in the grid: 10 empty rows above and below.
+        assertOffsetEquals(Offset(0f, -10f), camera.origin)
+        assertEquals(Pair(0, 0), camera.cellAt(Offset(0f, 100f), tallViewport))
+        assertNull(camera.cellAt(Offset(0f, 99f), tallViewport))
+    }
+
+    @Test
+    fun constrained_whenZoomed_letsTheGridFillTheWholeViewport() {
+        // At scale 3 the viewport shows 13.3 of 20 rows: the grid covers the viewport
+        // vertically and pans between rows 0 and 6.7.
+        val zoomed = BoardCamera(scale = 3f, origin = Offset(5f, 50f))
+
+        val constrained = zoomed.constrained(tallViewport, maxScale = 10f)
+
+        assertOffsetEquals(Offset(5f, 20f - 400f / 30f), constrained.origin)
+        assertEquals(6..19, constrained.visibleCells(tallViewport).rows)
+    }
+
+    @Test
+    fun visibleCells_usesTheViewportSize() {
+        val camera = BoardCamera(scale = 2f, origin = Offset(0f, 0f))
+
+        // At scale 2 the 400 x 400 viewport shows 20 columns and 20 rows.
+        val visible = camera.visibleCells(tallViewport)
+
+        assertEquals(0..19, visible.rows)
+        assertEquals(0..19, visible.columns)
+    }
+
     // --- Maximum zoom ---
 
     @Test
     fun maxScale_isTheCellSizeOfATenByTenGrid() {
-        // 1080 x 1080 px area: a 10 x 10 grid has 108 px cells.
-        val grid100 = BoardGeometry(rows = 100, columns = 100, baseTileSize = 10f)
+        // 1080 x 1080 px viewport: a 10 x 10 grid has 108 px cells.
+        val grid100 = BoardGeometry(100, 100, baseTileSize = 10f, viewportWidth = 1080f, viewportHeight = 1080f)
 
-        assertEquals(10.8f, BoardCamera.maxScale(grid100, 1080f, 1080f), 0.0001f)
+        assertEquals(10.8f, BoardCamera.maxScale(grid100), 0.0001f)
     }
 
     @Test
-    fun maxScale_usesTheShortSideOfTheArea() {
-        // 1080 x 1500 px area: a 10 x 10 grid is limited by the width, 108 px cells.
-        val grid50 = BoardGeometry(rows = 50, columns = 50, baseTileSize = 21f)
+    fun maxScale_usesTheShortSideOfTheViewport() {
+        // 1080 x 1500 px viewport: a 10 x 10 grid is limited by the width, 108 px cells.
+        val grid50 = BoardGeometry(50, 50, baseTileSize = 21f, viewportWidth = 1080f, viewportHeight = 1500f)
 
-        assertEquals(108f / 21f, BoardCamera.maxScale(grid50, 1080f, 1500f), 0.0001f)
+        assertEquals(108f / 21f, BoardCamera.maxScale(grid50), 0.0001f)
     }
 
     @Test
     fun maxScale_isOne_forATenByTenGrid() {
-        val grid10 = BoardGeometry(rows = 10, columns = 10, baseTileSize = 108f)
+        val grid10 = BoardGeometry(10, 10, baseTileSize = 108f, viewportWidth = 1080f, viewportHeight = 1500f)
 
-        assertEquals(1f, BoardCamera.maxScale(grid10, 1080f, 1500f))
+        assertEquals(1f, BoardCamera.maxScale(grid10))
     }
 
     @Test
     fun maxScale_allowsZoom_forANonSquareGridWithASideOfTen() {
         // 10 rows x 80 columns in 1080 x 1500 px: cells are limited by the width, 13 px.
-        val grid10x80 = BoardGeometry(rows = 10, columns = 80, baseTileSize = 13f)
+        val grid10x80 = BoardGeometry(10, 80, baseTileSize = 13f, viewportWidth = 1080f, viewportHeight = 1500f)
 
-        assertEquals(108f / 13f, BoardCamera.maxScale(grid10x80, 1080f, 1500f), 0.0001f)
+        assertEquals(108f / 13f, BoardCamera.maxScale(grid10x80), 0.0001f)
     }
 }

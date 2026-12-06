@@ -13,17 +13,22 @@ import kotlin.math.min
 const val MAX_ZOOM_GRID_SIDE = 10
 
 /**
- * Size of the board when the whole grid is visible (scale 1).
+ * Size of the grid and of the area it is shown in.
  *
- * The board viewport always keeps this size: zooming makes the grid bigger than the
- * viewport, it never resizes the viewport itself.
+ * At scale 1 the whole grid is visible, centred in the viewport. Zooming in lets the grid
+ * grow until it fills the whole viewport, so a narrow grid uses all the available space
+ * once zoomed.
  *
  * @param baseTileSize Side of a cell in px at scale 1.
+ * @param viewportWidth Width in px of the area the grid is drawn in.
+ * @param viewportHeight Height in px of the area the grid is drawn in.
  */
 data class BoardGeometry(
     val rows: Int,
     val columns: Int,
     val baseTileSize: Float,
+    val viewportWidth: Float = columns * baseTileSize,
+    val viewportHeight: Float = rows * baseTileSize,
 ) {
     val width: Float get() = columns * baseTileSize
     val height: Float get() = rows * baseTileSize
@@ -44,7 +49,8 @@ data class VisibleCells(val rows: IntRange, val columns: IntRange)
  *
  * @param scale Zoom factor, 1 means the whole grid is visible.
  * @param origin Grid position, in cells (fractional), shown at the top-left corner of the
- * viewport. (0, 0) is the top-left corner of the grid.
+ * viewport. (0, 0) is the top-left corner of the grid; it is negative on an axis where the
+ * grid is smaller than the viewport and centred in it.
  */
 data class BoardCamera(
     val scale: Float = 1f,
@@ -87,31 +93,42 @@ data class BoardCamera(
 
     /** Rows and columns to draw: the ones at least partly inside the viewport. */
     fun visibleCells(geometry: BoardGeometry): VisibleCells {
-        if (geometry.baseTileSize <= 0f) return VisibleCells(IntRange.EMPTY, IntRange.EMPTY)
-        fun range(origin: Float, count: Int): IntRange {
+        val tile = tileSize(geometry)
+        if (tile <= 0f) return VisibleCells(IntRange.EMPTY, IntRange.EMPTY)
+        fun range(origin: Float, viewport: Float, count: Int): IntRange {
             val first = max(0, floor(origin).toInt())
-            val last = min(count - 1, ceil(origin + count / scale).toInt() - 1)
+            val last = min(count - 1, ceil(origin + viewport / tile).toInt() - 1)
             return first..last
         }
         return VisibleCells(
-            rows = range(origin.y, geometry.rows),
-            columns = range(origin.x, geometry.columns),
+            rows = range(origin.y, geometry.viewportHeight, geometry.rows),
+            columns = range(origin.x, geometry.viewportWidth, geometry.columns),
         )
     }
 
     /**
-     * This camera with its scale kept between 1 and [maxScale] and its origin kept inside
-     * the grid, so that the grid always fills the viewport (panning stops at the edges).
+     * This camera with its scale kept between 1 and [maxScale] and its origin kept valid.
+     * On each axis, a grid smaller than the viewport is centred, and a grid bigger than the
+     * viewport always covers it: panning stops at the grid edges.
      */
     fun constrained(geometry: BoardGeometry, maxScale: Float): BoardCamera {
         val newScale = scale.coerceIn(1f, max(1f, maxScale))
-        val maxOriginX = geometry.columns - geometry.columns / newScale
-        val maxOriginY = geometry.rows - geometry.rows / newScale
+        val tile = geometry.baseTileSize * newScale
+        if (tile <= 0f) return BoardCamera(newScale, origin)
+        fun axis(origin: Float, viewport: Float, count: Int): Float {
+            val visibleCount = viewport / tile
+            return if (visibleCount >= count) {
+                // The whole axis fits: centre it (the origin is then zero or negative).
+                (count - visibleCount) / 2f
+            } else {
+                origin.coerceIn(0f, count - visibleCount)
+            }
+        }
         return BoardCamera(
             scale = newScale,
             origin = Offset(
-                origin.x.coerceIn(0f, max(0f, maxOriginX)),
-                origin.y.coerceIn(0f, max(0f, maxOriginY)),
+                axis(origin.x, geometry.viewportWidth, geometry.columns),
+                axis(origin.y, geometry.viewportHeight, geometry.rows),
             ),
         )
     }
@@ -145,15 +162,15 @@ data class BoardCamera(
         private const val ZOOM_EPSILON = 0.001f
 
         /**
-         * Maximum scale for a grid shown in an area of [availableWidth] x [availableHeight] px:
-         * a cell can grow up to the size it would have in a [MAX_ZOOM_GRID_SIDE] x
-         * [MAX_ZOOM_GRID_SIDE] grid in the same area. Returns 1 (no zoom) when cells are
-         * already that big.
+         * Maximum scale: a cell can grow up to the size it would have in a
+         * [MAX_ZOOM_GRID_SIDE] x [MAX_ZOOM_GRID_SIDE] grid in the same viewport. Returns 1
+         * (no zoom) when cells are already that big.
          */
-        fun maxScale(geometry: BoardGeometry, availableWidth: Float, availableHeight: Float): Float {
+        fun maxScale(geometry: BoardGeometry): Float {
             if (geometry.baseTileSize <= 0f) return 1f
             // Whole pixels, like the base tile size, so a 10 x 10 grid gets exactly 1.
-            val tileAtMaxZoom = floor(min(availableWidth, availableHeight) / MAX_ZOOM_GRID_SIDE)
+            val shortSide = min(geometry.viewportWidth, geometry.viewportHeight)
+            val tileAtMaxZoom = floor(shortSide / MAX_ZOOM_GRID_SIDE)
             return max(1f, tileAtMaxZoom / geometry.baseTileSize)
         }
     }
