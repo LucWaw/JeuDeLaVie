@@ -1,14 +1,26 @@
 package kmp.project.gameoflife.ui.board
 
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class BoardCameraTest {
 
     // 20 rows x 40 columns, 10 px per cell: the viewport is 400 x 200 px.
     private val geometry = BoardGeometry(rows = 20, columns = 40, baseTileSize = 10f)
+
+    private fun assertOffsetEquals(expected: Offset, actual: Offset, tolerance: Float = 0.001f) {
+        assertTrue(
+            abs(expected.x - actual.x) <= tolerance && abs(expected.y - actual.y) <= tolerance,
+            "Expected $expected but was $actual"
+        )
+    }
+
+    // --- Screen to cell conversion ---
 
     @Test
     fun cellAt_atScaleOne_mapsPixelsToCells() {
@@ -31,23 +43,23 @@ class BoardCameraTest {
     }
 
     @Test
-    fun cellAt_whenZoomedAndPanned_takesScaleAndOffsetIntoAccount() {
-        // Cells are 40 px wide, and the grid is moved 100 px left and 60 px up.
-        val camera = BoardCamera(scale = 4f, offset = Offset(-100f, -60f))
+    fun cellAt_whenZoomedAndPanned_takesScaleAndOriginIntoAccount() {
+        // Cells are 40 px wide, and the viewport starts at column 2.5, row 1.5.
+        val camera = BoardCamera(scale = 4f, origin = Offset(2.5f, 1.5f))
 
-        // Screen (0, 0) is grid point (100, 60): column 2, row 1.
+        // Screen (0, 0) is grid point (2.5, 1.5): column 2, row 1.
         assertEquals(Pair(1, 2), camera.cellAt(Offset(0f, 0f), geometry))
-        // Screen (39, 19) is grid point (139, 79): still column 3, row 1.
+        // Screen (39, 19) is grid point (3.475, 1.975): column 3, row 1.
         assertEquals(Pair(1, 3), camera.cellAt(Offset(39f, 19f), geometry))
     }
 
     @Test
     fun cellTopLeft_isTheInverseOfCellAt() {
-        val camera = BoardCamera(scale = 2.5f, offset = Offset(-37f, -12f))
+        val camera = BoardCamera(scale = 2.5f, origin = Offset(1.48f, 0.48f))
 
         val topLeft = camera.cellTopLeft(row = 3, column = 7, geometry = geometry)
 
-        assertEquals(Offset(7 * 25f - 37f, 3 * 25f - 12f), topLeft)
+        assertOffsetEquals(Offset((7 - 1.48f) * 25f, (3 - 0.48f) * 25f), topLeft)
         assertEquals(Pair(3, 7), camera.cellAt(topLeft + Offset(1f, 1f), geometry))
     }
 
@@ -69,13 +81,126 @@ class BoardCameraTest {
 
     @Test
     fun visibleCells_whenZoomed_includesPartlyVisibleCells() {
-        // Cells are 40 px. Columns visible from x = 100 to 500 in grid space: 2..12,
-        // column 12 only partly. Rows visible from y = 60 to 260: 1..6, row 6 only partly.
-        val camera = BoardCamera(scale = 4f, offset = Offset(-100f, -60f))
+        // At scale 4 the viewport shows 10 columns and 5 rows. From column 2.5 to 12.5,
+        // column 12 only partly; from row 1.5 to 6.5, row 6 only partly.
+        val camera = BoardCamera(scale = 4f, origin = Offset(2.5f, 1.5f))
 
         val visible = camera.visibleCells(geometry)
 
         assertEquals(1..6, visible.rows)
         assertEquals(2..12, visible.columns)
+    }
+
+    // --- Pan limits ---
+
+    @Test
+    fun constrained_keepsTheGridEdgesOutsideTheViewport() {
+        // At scale 4 the viewport shows 10 of 40 columns and 5 of 20 rows.
+        val maxScale = 10f
+
+        val beforeStart = BoardCamera(scale = 4f, origin = Offset(-3f, -1f))
+        assertEquals(Offset(0f, 0f), beforeStart.constrained(geometry, maxScale).origin)
+
+        val pastEnd = BoardCamera(scale = 4f, origin = Offset(35f, 18f))
+        assertEquals(Offset(30f, 15f), pastEnd.constrained(geometry, maxScale).origin)
+
+        val inside = BoardCamera(scale = 4f, origin = Offset(12f, 7f))
+        assertEquals(Offset(12f, 7f), inside.constrained(geometry, maxScale).origin)
+    }
+
+    @Test
+    fun constrained_atScaleOne_cannotPan() {
+        val camera = BoardCamera(scale = 1f, origin = Offset(5f, 5f))
+
+        assertEquals(Offset.Zero, camera.constrained(geometry, maxScale = 10f).origin)
+    }
+
+    @Test
+    fun constrained_keepsTheScaleBetweenOneAndMax() {
+        assertEquals(1f, BoardCamera(scale = 0.5f).constrained(geometry, maxScale = 3f).scale)
+        assertEquals(3f, BoardCamera(scale = 5f).constrained(geometry, maxScale = 3f).scale)
+    }
+
+    // --- Two-finger gesture ---
+
+    @Test
+    fun transformed_keepsTheGridPointUnderTheFingers() {
+        val camera = BoardCamera()
+        val centroid = Offset(200f, 100f) // grid point (20, 10) at scale 1
+
+        val zoomed = camera.transformed(
+            zoom = 2f, centroid = centroid, pan = Offset.Zero, geometry = geometry, maxScale = 10f
+        )
+
+        assertEquals(2f, zoomed.scale)
+        assertEquals(Pair(10, 20), zoomed.cellAt(centroid, geometry))
+        assertOffsetEquals(Offset(10f, 5f), zoomed.origin)
+    }
+
+    @Test
+    fun transformed_withPanOnly_movesTheGridWithTheFingers() {
+        // Cells are 20 px at scale 2. Moving the fingers 40 px left moves the view 2 cells right.
+        val camera = BoardCamera(scale = 2f, origin = Offset(10f, 5f))
+
+        val panned = camera.transformed(
+            zoom = 1f, centroid = Offset(160f, 100f), pan = Offset(-40f, 0f),
+            geometry = geometry, maxScale = 10f
+        )
+
+        assertOffsetEquals(Offset(12f, 5f), panned.origin)
+    }
+
+    @Test
+    fun transformed_cannotZoomPastTheLimits() {
+        val camera = BoardCamera(scale = 2f)
+        val centroid = Offset(200f, 100f)
+
+        assertEquals(
+            3f,
+            camera.transformed(10f, centroid, Offset.Zero, geometry, maxScale = 3f).scale
+        )
+        assertEquals(
+            1f,
+            camera.transformed(0.1f, centroid, Offset.Zero, geometry, maxScale = 3f).scale
+        )
+    }
+
+    @Test
+    fun isZoomed_isFalseOnlyAtScaleOne() {
+        assertFalse(BoardCamera(scale = 1f).isZoomed)
+        assertTrue(BoardCamera(scale = 1.5f).isZoomed)
+    }
+
+    // --- Maximum zoom ---
+
+    @Test
+    fun maxScale_isTheCellSizeOfATenByTenGrid() {
+        // 1080 x 1080 px area: a 10 x 10 grid has 108 px cells.
+        val grid100 = BoardGeometry(rows = 100, columns = 100, baseTileSize = 10f)
+
+        assertEquals(10.8f, BoardCamera.maxScale(grid100, 1080f, 1080f), 0.0001f)
+    }
+
+    @Test
+    fun maxScale_usesTheShortSideOfTheArea() {
+        // 1080 x 1500 px area: a 10 x 10 grid is limited by the width, 108 px cells.
+        val grid50 = BoardGeometry(rows = 50, columns = 50, baseTileSize = 21f)
+
+        assertEquals(108f / 21f, BoardCamera.maxScale(grid50, 1080f, 1500f), 0.0001f)
+    }
+
+    @Test
+    fun maxScale_isOne_forATenByTenGrid() {
+        val grid10 = BoardGeometry(rows = 10, columns = 10, baseTileSize = 108f)
+
+        assertEquals(1f, BoardCamera.maxScale(grid10, 1080f, 1500f))
+    }
+
+    @Test
+    fun maxScale_allowsZoom_forANonSquareGridWithASideOfTen() {
+        // 10 rows x 80 columns in 1080 x 1500 px: cells are limited by the width, 13 px.
+        val grid10x80 = BoardGeometry(rows = 10, columns = 80, baseTileSize = 13f)
+
+        assertEquals(108f / 13f, BoardCamera.maxScale(grid10x80, 1080f, 1500f), 0.0001f)
     }
 }

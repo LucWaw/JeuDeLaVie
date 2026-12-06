@@ -2,8 +2,6 @@ package kmp.project.gameoflife.ui.board
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -36,13 +34,14 @@ import kotlin.math.min
  *
  * This component manages the drawing of the grid lines, alive cells, and hover highlights.
  * It supports various input methods including tapping to toggle cells, dragging to draw/erase
- * paths (using Bresenham's line algorithm for interpolation), and drag-and-drop support
- * for placing predefined patterns.
+ * paths (using Bresenham's line algorithm for interpolation), zooming and panning with two
+ * fingers, and drag-and-drop support for placing predefined patterns.
  *
  * @param modifier The [Modifier] to be applied to the board container.
  * dimensions or dynamically calculated ones.
  * @param gameUIState The current state of the game, containing the set of currently alive (colored) cells.
  * @param camera Zoom and pan applied to the grid. The default shows the whole grid.
+ * @param onCameraChange Called when a two-finger gesture zooms or pans the grid.
  * @param onCellClick Callback triggered when a cell is tapped. Returns the (row, column) coordinates.
  * @param onToggleCell Callback triggered when a cell's state should be modified.
  * Returns the (row, column) coordinates and an optional boolean for the forced state (null for toggle).
@@ -55,6 +54,7 @@ fun Board(
     columns: Int,
     gameUIState: GameUiState,
     camera: BoardCamera = BoardCamera(),
+    onCameraChange: (BoardCamera) -> Unit = {},
     onCellClick: (Pair<Int, Int>) -> Unit,
     onToggleCell: (Pair<Int, Int>, Boolean?) -> Unit = { _, _ -> },
     gridChange: (Size) -> Unit,
@@ -62,9 +62,6 @@ fun Board(
 
     var lastToggledCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var hoverCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    // Read the camera through an updated state so that pointer handlers are not restarted
-    // (which would cancel the gesture in progress) every time the camera moves.
-    val currentCamera by rememberUpdatedState(camera)
 
     val colorPrimary = MaterialTheme.colorScheme.primary
     val colorSurface = MaterialTheme.colorScheme.surface
@@ -82,6 +79,15 @@ fun Board(
 
         if (baseTileSize > 0) {
             val geometry = BoardGeometry(rows, columns, baseTileSize.toFloat())
+            val maxScale = BoardCamera.maxScale(geometry, widthPx.toFloat(), heightPx.toFloat())
+            // The stored camera may come from another screen size (rotation): keep it valid here.
+            val visibleCamera = camera.constrained(geometry, maxScale)
+
+            // Read through updated states so that pointer handlers are not restarted (which
+            // would cancel the gesture in progress) every time the camera moves.
+            val currentCamera by rememberUpdatedState(visibleCamera)
+            val currentMaxScale by rememberUpdatedState(maxScale)
+            val currentOnCameraChange by rememberUpdatedState(onCameraChange)
 
             CustomDropTarget(
                 modifier = Modifier
@@ -111,37 +117,48 @@ fun Board(
                         .fillMaxSize()
                         .clipToBounds()
                         .pointerInput(geometry) {
-                            detectTapGestures { offset ->
-                                val cell = currentCamera.cellAt(offset, geometry)
-                                if (cell != null) onCellClick(cell)
-                            }
-                        }
-                        .pointerInput(geometry) {
-                            detectDragGestures(
-                                onDragStart = { offset ->
-                                    val cell = currentCamera.cellAt(offset, geometry)
-                                    if (cell != null) {
-                                        onToggleCell(cell, null)
-                                        lastToggledCell = cell
-                                    }
-                                    hoverCell = null
-                                },
-                                onDrag = { change, _ ->
-                                    val cell = currentCamera.cellAt(change.position, geometry)
-                                    if (cell != null && cell != lastToggledCell) {
-                                        interpolateCells(
-                                            lastToggledCell ?: cell,
-                                            cell
-                                        ).forEach { interpolatedCell ->
-                                            if (interpolatedCell != lastToggledCell) {
-                                                onToggleCell(interpolatedCell, null)
-                                            }
+                            // Camera being moved by the current two-finger gesture. Kept here
+                            // because several pointer events can arrive before the new camera
+                            // comes back through recomposition.
+                            var gestureCamera = currentCamera
+
+                            fun strokeTo(position: Offset) {
+                                val cell = currentCamera.cellAt(position, geometry) ?: return
+                                val last = lastToggledCell
+                                if (last == null) {
+                                    onToggleCell(cell, null)
+                                } else if (cell != last) {
+                                    interpolateCells(last, cell).forEach { interpolatedCell ->
+                                        if (interpolatedCell != last) {
+                                            onToggleCell(interpolatedCell, null)
                                         }
-                                        lastToggledCell = cell
                                     }
+                                }
+                                lastToggledCell = cell
+                            }
+
+                            detectBoardGestures(
+                                onTap = { position ->
+                                    val cell = currentCamera.cellAt(position, geometry)
+                                    if (cell != null) onCellClick(cell)
                                 },
-                                onDragEnd = { lastToggledCell = null; hoverCell = null },
-                                onDragCancel = { lastToggledCell = null; hoverCell = null }
+                                onStrokeStart = { positions ->
+                                    hoverCell = null
+                                    lastToggledCell = null
+                                    positions.forEach(::strokeTo)
+                                },
+                                onStrokeMove = ::strokeTo,
+                                onStrokeEnd = { lastToggledCell = null; hoverCell = null },
+                                onTransformStart = {
+                                    hoverCell = null
+                                    gestureCamera = currentCamera
+                                },
+                                onTransform = { centroid, pan, zoom ->
+                                    gestureCamera = gestureCamera.transformed(
+                                        zoom, centroid, pan, geometry, currentMaxScale
+                                    )
+                                    currentOnCameraChange(gestureCamera)
+                                },
                             )
                         }
                         .pointerInput(geometry) {
@@ -163,17 +180,17 @@ fun Board(
                         }
                 ) {
                     val strokeWidthPx = 0.5.dp.toPx()
-                    val tileSize = camera.tileSize(geometry)
+                    val tileSize = visibleCamera.tileSize(geometry)
                     val cellSize = Size(tileSize, tileSize)
                     // Only the cells inside the viewport are drawn, so zooming in on a large
                     // grid draws fewer cells instead of drawing everything bigger.
-                    val visible = camera.visibleCells(geometry)
+                    val visible = visibleCamera.visibleCells(geometry)
 
                     gameUIState.colored.forEach { (row, col) ->
                         if (row in visible.rows && col in visible.columns) {
                             drawRect(
                                 color = colorPrimary,
-                                topLeft = camera.cellTopLeft(row, col, geometry),
+                                topLeft = visibleCamera.cellTopLeft(row, col, geometry),
                                 size = cellSize,
                                 style = Fill
                             )
@@ -184,7 +201,7 @@ fun Board(
                         if (!gameUIState.colored.contains(cell)) {
                             drawRect(
                                 color = colorPrimary.copy(alpha = 0.3f),
-                                topLeft = camera.cellTopLeft(cell.first, cell.second, geometry),
+                                topLeft = visibleCamera.cellTopLeft(cell.first, cell.second, geometry),
                                 size = cellSize,
                                 style = Fill
                             )
@@ -192,24 +209,23 @@ fun Board(
                     }
 
                     // Lines keep the same width at every zoom level.
-                    val gridTop = camera.offset.y
-                    val gridBottom = gridTop + rows * tileSize
-                    val gridLeft = camera.offset.x
-                    val gridRight = gridLeft + columns * tileSize
+                    val gridTopLeft = visibleCamera.cellTopLeft(0, 0, geometry)
+                    val gridBottom = gridTopLeft.y + rows * tileSize
+                    val gridRight = gridTopLeft.x + columns * tileSize
                     for (i in visible.columns.first..visible.columns.last + 1) {
-                        val x = gridLeft + i * tileSize
+                        val x = gridTopLeft.x + i * tileSize
                         drawLine(
                             color = colorOutline,
-                            start = Offset(x, gridTop),
+                            start = Offset(x, gridTopLeft.y),
                             end = Offset(x, gridBottom),
                             strokeWidth = strokeWidthPx
                         )
                     }
                     for (i in visible.rows.first..visible.rows.last + 1) {
-                        val y = gridTop + i * tileSize
+                        val y = gridTopLeft.y + i * tileSize
                         drawLine(
                             color = colorOutline,
-                            start = Offset(gridLeft, y),
+                            start = Offset(gridTopLeft.x, y),
                             end = Offset(gridRight, y),
                             strokeWidth = strokeWidthPx
                         )

@@ -3,6 +3,7 @@ package kmp.project.gameoflife.ui
 import androidx.compose.ui.geometry.Size
 import androidx.lifecycle.ViewModel
 import kmp.project.gameoflife.spacing.CellularSpace
+import kmp.project.gameoflife.ui.board.BoardCamera
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,10 @@ class GameOfLifeViewModel() : ViewModel() {
     private var _previousGrid: Set<Pair<Int, Int>> = emptySet()
     val previousGrid: Set<Pair<Int, Int>> get() = _previousGrid
 
+    // Zoom and pan of the board. Kept here so it survives rotation, but not saved between launches.
+    private val _boardCamera = MutableStateFlow(BoardCamera())
+    val boardCamera: StateFlow<BoardCamera> = _boardCamera.asStateFlow()
+
     private val _speedGeneration = MutableStateFlow(1f)
     val speedState : StateFlow<Float> = _speedGeneration.asStateFlow()
 
@@ -33,6 +38,8 @@ class GameOfLifeViewModel() : ViewModel() {
         _cellularSpace.update {
             CellularSpace(gridRow, gridColumn)
         }
+        // A new grid size shows the whole grid again.
+        resetBoardCamera()
         _mutableGameUiState.update { currentState ->
             currentState.copy(
                 colored = cellularSpace.value.getAliveCells()
@@ -96,6 +103,14 @@ class GameOfLifeViewModel() : ViewModel() {
                 generationCounter = 0
             )
         }
+    }
+
+    fun updateBoardCamera(camera: BoardCamera) {
+        _boardCamera.value = camera
+    }
+
+    fun resetBoardCamera() {
+        _boardCamera.value = BoardCamera()
     }
 
     fun changeSpeedGeneration(speed: Float){
