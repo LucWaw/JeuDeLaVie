@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
@@ -41,7 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -153,7 +156,7 @@ fun PatternsUI(
             modifier = Modifier.height(gridHeight).padding(top = 4.dp, start = 8.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            item {
+            item(key = "add_pattern", contentType = "add_pattern") {
                 val runningText = stringResource(Res.string.cant_add_pattern_while_game_running)
                 Button(
                     modifier = Modifier
@@ -186,7 +189,11 @@ fun PatternsUI(
                     )
                 }
             }
-            items(patterns.size) { index ->
+            items(
+                count = patterns.size,
+                key = { index -> patterns[index].id },
+                contentType = { "pattern" }
+            ) { index ->
                 val pattern = patterns[index]
                 val isSelected = selectedPatternIds.contains(pattern.id)
 
@@ -378,41 +385,12 @@ fun Pattern(
                     tileSide = tileSide,
                     isEnabled = !isEditingMode,
                 ) {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(pattern.gridSize),
+                    PatternThumbnail(
+                        pattern = pattern,
+                        cellColor = patternColor,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(
-                            pattern.gridSize * pattern.gridSize,
-                            key = { index ->
-                                val coord = Pair(index / pattern.gridSize, index % pattern.gridSize)
-                                "${pattern.id}_${index}_${pattern.cells.contains(coord)}"
-                            }
-                        ) {
-                            val cellCoord = Pair(it / pattern.gridSize, it % pattern.gridSize)
-                            val isAlive = pattern.cells.contains(cellCoord)
-                            
-                            Box(
-                                modifier = Modifier
-                                    .aspectRatio(1f)
-                                    .background(
-                                        if (isAlive) patternColor else Color.Transparent
-                                    )
-                                    .then(
-                                        if (isAlive) {
-                                            Modifier.border(
-                                                BorderStroke(
-                                                    width = 0.4.dp,
-                                                    color = MaterialTheme.colorScheme.outlineVariant
-                                                )
-                                            )
-                                        } else {
-                                            Modifier
-                                        }
-                                    )
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
@@ -431,4 +409,43 @@ fun Pattern(
             )
         }
     }
+}
+
+
+/**
+ * Draws [pattern] in one pass. The cost depends on the number of living cells, not on
+ * the pattern area: a large pattern (up to the whole grid) stays cheap to show, where one
+ * composable per cell froze the app for several seconds.
+ */
+@Composable
+private fun PatternThumbnail(
+    pattern: PatternMovable,
+    cellColor: Color,
+    borderColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.drawWithCache {
+            val gridSize = pattern.gridSize.coerceAtLeast(1)
+            // Square cells from the top-left corner, sized on the width.
+            val tile = size.width / gridSize
+            val borderWidth = 0.4.dp.toPx()
+            val cellSize = Size(tile, tile)
+            // The border is drawn inside the cell, like Modifier.border.
+            val borderSize = Size(tile - borderWidth, tile - borderWidth)
+            val border = Stroke(width = borderWidth)
+            onDrawBehind {
+                pattern.cells.fastForEach { (row, col) ->
+                    val topLeft = Offset(col * tile, row * tile)
+                    drawRect(color = cellColor, topLeft = topLeft, size = cellSize)
+                    drawRect(
+                        color = borderColor,
+                        topLeft = Offset(topLeft.x + borderWidth / 2, topLeft.y + borderWidth / 2),
+                        size = borderSize,
+                        style = border
+                    )
+                }
+            }
+        }
+    )
 }
