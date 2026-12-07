@@ -28,6 +28,14 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import gameoflife.composeapp.generated.resources.Res
+import gameoflife.composeapp.generated.resources.fullscreen_24px
+import gameoflife.composeapp.generated.resources.show_whole_grid
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kmp.project.gameoflife.ui.GameUiState
 import kmp.project.gameoflife.ui.draganddrop.CustomDropTarget
 import kotlin.math.abs
@@ -273,6 +281,20 @@ fun Board(
                 }
             }
 
+            // Back to the whole grid, only offered while zoomed in.
+            if (visibleCamera.isZoomed) {
+                FilledTonalIconButton(
+                    onClick = { onCameraChange(BoardCamera()) },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.fullscreen_24px),
+                        contentDescription = stringResource(Res.string.show_whole_grid)
+                    )
+                }
+            }
         }
     }
 }
