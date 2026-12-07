@@ -106,10 +106,7 @@ class MovablePatternViewModel(
             // Nettoyage de la mémoire
             _rotatedPatterns.update { it - ids.toSet() }
             
-            val patternsToDelete = patterns.value.filter { it.id in ids }
-            patternsToDelete.forEach { 
-                deletePattern.invoke(it)
-            }
+            deletePattern.invoke(ids)
         }
     }
 }
