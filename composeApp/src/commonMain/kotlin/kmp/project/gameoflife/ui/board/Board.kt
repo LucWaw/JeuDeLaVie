@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -31,6 +32,7 @@ import kmp.project.gameoflife.ui.GameUiState
 import kmp.project.gameoflife.ui.draganddrop.CustomDropTarget
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.round
 
 /**
  * A composable that renders the Game of Life grid and handles user interactions.
@@ -83,16 +85,18 @@ fun Board(
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
 
-        // Whole pixels at scale 1, so grid lines stay sharp when the whole grid is visible.
+        // Fractional, so that the grid uses the whole width or height whatever its size
+        // (whole pixels left up to one pixel per cell unused). Drawing snaps the edges of
+        // cells and lines to whole pixels to keep them sharp.
         val baseTileSize = if (columns > 0 && rows > 0) {
-            min(widthPx / columns, heightPx / rows)
-        } else 0
+            min(widthPx.toFloat() / columns, heightPx.toFloat() / rows)
+        } else 0f
 
-        if (baseTileSize > 0) {
+        if (baseTileSize > 0f) {
             val geometry = BoardGeometry(
                 rows = rows,
                 columns = columns,
-                baseTileSize = baseTileSize.toFloat(),
+                baseTileSize = baseTileSize,
                 viewportWidth = widthPx.toFloat(),
                 viewportHeight = heightPx.toFloat(),
             )
@@ -208,51 +212,56 @@ fun Board(
                 ) {
                     val strokeWidthPx = 0.5.dp.toPx()
                     val tileSize = visibleCamera.tileSize(geometry)
-                    val cellSize = Size(tileSize, tileSize)
+
+                    // Cell edges snapped to whole pixels: neighbouring cells share their
+                    // edges, so cells and lines stay sharp and aligned.
+                    fun drawCell(row: Int, col: Int, color: Color) {
+                        val topLeft = visibleCamera.cellTopLeft(row, col, geometry)
+                        val left = round(topLeft.x)
+                        val top = round(topLeft.y)
+                        drawRect(
+                            color = color,
+                            topLeft = Offset(left, top),
+                            size = Size(round(topLeft.x + tileSize) - left, round(topLeft.y + tileSize) - top),
+                            style = Fill
+                        )
+                    }
                     // Only the cells inside the viewport are drawn, so zooming in on a large
                     // grid draws fewer cells instead of drawing everything bigger.
                     val visible = visibleCamera.visibleCells(geometry)
 
                     gameUIState.colored.forEach { (row, col) ->
                         if (row in visible.rows && col in visible.columns) {
-                            drawRect(
-                                color = colorPrimary,
-                                topLeft = visibleCamera.cellTopLeft(row, col, geometry),
-                                size = cellSize,
-                                style = Fill
-                            )
+                            drawCell(row, col, colorPrimary)
                         }
                     }
 
                     hoverCell?.let { cell ->
                         if (!gameUIState.colored.contains(cell)) {
-                            drawRect(
-                                color = colorPrimary.copy(alpha = 0.3f),
-                                topLeft = visibleCamera.cellTopLeft(cell.first, cell.second, geometry),
-                                size = cellSize,
-                                style = Fill
-                            )
+                            drawCell(cell.first, cell.second, colorPrimary.copy(alpha = 0.3f))
                         }
                     }
 
                     // Lines keep the same width at every zoom level.
                     val gridTopLeft = visibleCamera.cellTopLeft(0, 0, geometry)
-                    val gridBottom = gridTopLeft.y + rows * tileSize
-                    val gridRight = gridTopLeft.x + columns * tileSize
+                    val gridTop = round(gridTopLeft.y)
+                    val gridLeft = round(gridTopLeft.x)
+                    val gridBottom = round(gridTopLeft.y + rows * tileSize)
+                    val gridRight = round(gridTopLeft.x + columns * tileSize)
                     for (i in visible.columns.first..visible.columns.last + 1) {
-                        val x = gridTopLeft.x + i * tileSize
+                        val x = round(gridTopLeft.x + i * tileSize)
                         drawLine(
                             color = colorOutline,
-                            start = Offset(x, gridTopLeft.y),
+                            start = Offset(x, gridTop),
                             end = Offset(x, gridBottom),
                             strokeWidth = strokeWidthPx
                         )
                     }
                     for (i in visible.rows.first..visible.rows.last + 1) {
-                        val y = gridTopLeft.y + i * tileSize
+                        val y = round(gridTopLeft.y + i * tileSize)
                         drawLine(
                             color = colorOutline,
-                            start = Offset(gridTopLeft.x, y),
+                            start = Offset(gridLeft, y),
                             end = Offset(gridRight, y),
                             strokeWidth = strokeWidthPx
                         )

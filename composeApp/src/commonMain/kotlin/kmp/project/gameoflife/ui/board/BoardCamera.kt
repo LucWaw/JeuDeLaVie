@@ -168,9 +168,8 @@ data class BoardCamera(
          */
         fun maxScale(geometry: BoardGeometry): Float {
             if (geometry.baseTileSize <= 0f) return 1f
-            // Whole pixels, like the base tile size, so a 10 x 10 grid gets exactly 1.
             val shortSide = min(geometry.viewportWidth, geometry.viewportHeight)
-            val tileAtMaxZoom = floor(shortSide / MAX_ZOOM_GRID_SIDE)
+            val tileAtMaxZoom = shortSide / MAX_ZOOM_GRID_SIDE
             return max(1f, tileAtMaxZoom / geometry.baseTileSize)
         }
     }
