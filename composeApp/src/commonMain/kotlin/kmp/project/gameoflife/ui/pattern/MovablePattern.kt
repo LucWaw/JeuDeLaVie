@@ -76,6 +76,7 @@ import kotlin.math.min
 fun PatternsUI(
     modifier: Modifier = Modifier,
     boardGridSize: Size,
+    boardZoom: () -> Float = { 1f },
     gridRows: Int,
     gridCols: Int,
     patterns: List<PatternMovable>,
@@ -203,6 +204,7 @@ fun PatternsUI(
                     getPattern = { onGetPatternById(pattern.id) },
                     rotatePattern = { onRotatePattern(pattern.id) },
                     tileSide = tileSide,
+                    zoom = boardZoom,
                     isEditingMode = isEditingMode,
                     isSelected = isSelected,
                     onSelect = { onTogglePatternSelection(pattern.id) }
@@ -321,6 +323,7 @@ fun Pattern(
     getPattern: () -> PatternMovable?,
     modifier: Modifier = Modifier,
     tileSide: Float = 20f,
+    zoom: () -> Float = { 1f },
     isEditingMode: Boolean = false,
     isSelected: Boolean = false,
     onSelect: () -> Unit = {}
@@ -383,6 +386,7 @@ fun Pattern(
                     modifier = Modifier,
                     gridSize = pattern.gridSize,
                     tileSide = tileSide,
+                    zoom = zoom,
                     isEnabled = !isEditingMode,
                 ) {
                     PatternThumbnail(

@@ -40,6 +40,7 @@ import kmp.project.gameoflife.ui.GameUiState
 import kmp.project.gameoflife.ui.draganddrop.CustomDropTarget
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.round
 
 /**
@@ -119,12 +120,10 @@ fun Board(
             val currentMaxScale by rememberUpdatedState(maxScale)
             val currentOnCameraChange by rememberUpdatedState(onCameraChange)
 
-            // Size of the whole grid as drawn, zoom included: the pattern previews shown while
-            // dragging use it to get the same cell size as the board.
-            val drawnGridWidth = geometry.width * visibleCamera.scale
-            val drawnGridHeight = geometry.height * visibleCamera.scale
-            LaunchedEffect(drawnGridWidth, drawnGridHeight) {
-                gridChange(Size(drawnGridWidth, drawnGridHeight))
+            // Size of the whole grid at scale 1. The pattern previews shown while dragging
+            // multiply it by the zoom themselves, so zooming does not recompose the pattern list.
+            LaunchedEffect(geometry.width, geometry.height) {
+                gridChange(Size(geometry.width, geometry.height))
             }
 
             // The board takes the whole area, so that the zoomed grid can use all of it.
@@ -132,7 +131,7 @@ fun Board(
                 modifier = Modifier.fillMaxSize(),
                 onDropPattern = { pattern, dropOffset ->
                     // Only drops on the grid itself place a pattern.
-                    if (currentCamera.cellAt(dropOffset, geometry) == null) return@CustomDropTarget
+                    if (currentCamera.cellAt(dropOffset, geometry) == null) return@CustomDropTarget false
                     val (rawDropRow, rawDropCol) = currentCamera.rawCellAt(dropOffset, geometry)
 
                     val rowOffset = pattern.gridSize - 1
@@ -146,6 +145,7 @@ fun Board(
                             onToggleCell(Pair(targetRow, targetCol), true)
                         }
                     }
+                    true
                 }
             ) {
                 Canvas(
@@ -158,7 +158,15 @@ fun Board(
                             // comes back through recomposition.
                             var gestureCamera = currentCamera
 
+                            // A finger that leaves the board is still tracked. Once zoomed in,
+                            // its positions outside the board are on hidden parts of the grid:
+                            // they must not change any cell.
+                            fun isOnBoard(position: Offset) =
+                                position.x >= 0f && position.y >= 0f &&
+                                    position.x < size.width && position.y < size.height
+
                             fun strokeTo(position: Offset) {
+                                if (!isOnBoard(position)) return
                                 val cell = currentCamera.cellAt(position, geometry) ?: return
                                 val last = lastToggledCell
                                 if (last == null) {
@@ -175,6 +183,7 @@ fun Board(
 
                             detectBoardGestures(
                                 onTap = { position ->
+                                    if (!isOnBoard(position)) return@detectBoardGestures
                                     val cell = currentCamera.cellAt(position, geometry)
                                     if (cell != null) onCellClick(cell)
                                 },
@@ -212,6 +221,20 @@ fun Board(
                                     when (event.type) {
                                         PointerEventType.Move, PointerEventType.Enter -> {
                                             hoverCell = currentCamera.cellAt(position, geometry)
+                                        }
+
+                                        // Mouse wheel: zoom around the pointer.
+                                        PointerEventType.Scroll -> {
+                                            val notches = change.scrollDelta.y
+                                            if (notches != 0f) {
+                                                val zoom = WHEEL_ZOOM_STEP.pow(-notches)
+                                                currentOnCameraChange(
+                                                    currentCamera.transformed(
+                                                        zoom, position, Offset.Zero, geometry, currentMaxScale
+                                                    )
+                                                )
+                                                change.consume()
+                                            }
                                         }
 
                                         PointerEventType.Exit, PointerEventType.Release -> {
@@ -255,13 +278,16 @@ fun Board(
                     }
 
                     // Lines keep the same width at every zoom level.
+                    // Line positions use the same arithmetic as the cell edges (cellTopLeft),
+                    // so that both round to the same pixel.
                     val gridTopLeft = visibleCamera.cellTopLeft(0, 0, geometry)
+                    val gridBottomRight = visibleCamera.cellTopLeft(rows, columns, geometry)
                     val gridTop = round(gridTopLeft.y)
                     val gridLeft = round(gridTopLeft.x)
-                    val gridBottom = round(gridTopLeft.y + rows * tileSize)
-                    val gridRight = round(gridTopLeft.x + columns * tileSize)
+                    val gridBottom = round(gridBottomRight.y)
+                    val gridRight = round(gridBottomRight.x)
                     for (i in visible.columns.first..visible.columns.last + 1) {
-                        val x = round(gridTopLeft.x + i * tileSize)
+                        val x = round(visibleCamera.cellTopLeft(0, i, geometry).x)
                         drawLine(
                             color = colorOutline,
                             start = Offset(x, gridTop),
@@ -270,7 +296,7 @@ fun Board(
                         )
                     }
                     for (i in visible.rows.first..visible.rows.last + 1) {
-                        val y = round(gridTopLeft.y + i * tileSize)
+                        val y = round(visibleCamera.cellTopLeft(i, 0, geometry).y)
                         drawLine(
                             color = colorOutline,
                             start = Offset(gridLeft, y),
@@ -298,6 +324,9 @@ fun Board(
         }
     }
 }
+
+/** Zoom factor applied for each notch of the mouse wheel. */
+private const val WHEEL_ZOOM_STEP = 1.15f
 
 fun interpolateCells(start: Pair<Int, Int>, end: Pair<Int, Int>): List<Pair<Int, Int>> {
     val result = mutableListOf<Pair<Int, Int>>()
