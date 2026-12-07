@@ -8,6 +8,8 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.positionChanged
 
 /**
@@ -34,7 +36,8 @@ private enum class BoardGestureMode {
  * - a tap (one finger down then up without moving) calls [onTap];
  * - one finger moving draws: [onStrokeStart] receives every position since the finger went
  *   down (starting with the first contact), then [onStrokeMove] each new position;
- * - two fingers zoom and pan through [onTransform].
+ * - two fingers zoom and pan through [onTransform];
+ * - with a mouse, dragging with the middle button pans through [onTransform].
  *
  * One finger waits [DRAW_DELAY_MS] before drawing so that a pinch does not draw a cell.
  * If a second finger arrives after that, the stroke stops where it is and the gesture
@@ -50,6 +53,21 @@ internal suspend fun PointerInputScope.detectBoardGestures(
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+
+        // Mouse (desktop): dragging with the middle button moves the view.
+        if (down.type == PointerType.Mouse && currentEvent.buttons.isTertiaryPressed) {
+            down.consume()
+            onTransformStart()
+            while (true) {
+                val change = awaitPointerEvent().changes.first()
+                if (!change.pressed) break
+                val pan = change.position - change.previousPosition
+                if (pan != Offset.Zero) onTransform(change.position, pan, 1f)
+                change.consume()
+            }
+            return@awaitEachGesture
+        }
+
         val downTime = down.uptimeMillis
         // Time of the last event handled. Events are handled as soon as they arrive, so it is
         // close to "now" and tells how much of the delay is left.

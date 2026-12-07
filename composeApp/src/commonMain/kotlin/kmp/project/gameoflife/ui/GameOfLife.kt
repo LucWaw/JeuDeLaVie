@@ -100,6 +100,7 @@ fun GameOfLife(
         PatternsUI(
             modifier = Modifier.fillMaxWidth(),
             boardGridSize = boardGridSize,
+            boardZoom = { boardCamera.scale },
             gridRows = gridRows,
             gridCols = gridCols,
             patterns = patterns,

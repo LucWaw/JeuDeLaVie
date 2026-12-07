@@ -20,10 +20,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kmp.project.gameoflife.buildTextTransferData
 import kmp.project.gameoflife.domain.modele.PatternMovable
@@ -45,6 +43,7 @@ fun CustomDragTarget(
     modifier: Modifier = Modifier,
     gridSize: Int = 1,
     tileSide: Float = 20f,
+    zoom: () -> Float = { 1f },
     isEnabled: Boolean,
     visual: @Composable () -> Unit,
 ) {
@@ -54,20 +53,22 @@ fun CustomDragTarget(
     // included. A large pattern on a zoomed board would need a huge preview: it is capped
     // to the longest side of the window, which keeps everything within half a window of
     // the pointer visible.
+    // [zoom] is only read in the layout and drag phases, so zooming the board relayouts
+    // this box without recomposing the pattern list.
     val windowSize = LocalWindowInfo.current.containerSize
     val maxGhostSide = max(windowSize.width, windowSize.height).toFloat()
-    val ghostSizePx = remember(gridSize, tileSide, maxGhostSide) {
-        val side = tileSide * gridSize * 2
-        val cappedSide = if (maxGhostSide > 0f) min(side, maxGhostSide) else side
-        Size(cappedSide, cappedSide)
+    val ghostSide: () -> Int = remember(gridSize, tileSide, maxGhostSide, zoom) {
+        {
+            val side = tileSide * zoom() * gridSize * 2
+            val cappedSide = if (maxGhostSide > 0f) min(side, maxGhostSide) else side
+            cappedSide.toInt().coerceAtLeast(1)
+        }
     }
-
-    var boxSize by remember { mutableStateOf(IntSize.Zero) }
 
     val colorOfColoredCells = MaterialTheme.colorScheme.primary
     val outlineColor = MaterialTheme.colorScheme.outline
 
-    val dragSourceModifier = remember(data, tileSide, ghostSizePx, boxSize, isEnabled) {
+    val dragSourceModifier = remember(data, tileSide, zoom, ghostSide, isEnabled) {
         if (!isEnabled) Modifier else {
             Modifier.dragAndDropSource(
                 drawDragDecoration = {
@@ -76,12 +77,12 @@ fun CustomDragTarget(
                         val patternGridSize = currentState.gridSize
 
                         // Appliquer la même réduction que dans le Modifier.layout
-                        val gSide = ghostSizePx.width
+                        val gSide = ghostSide().toFloat()
                         // 'size' est la taille de la zone allouée au drag
                         val scale = min(size.width / gSide, size.height / gSide)
 
                         // La vraie taille d'une case, adaptée à l'écran
-                        val drawTileSide = tileSide * scale
+                        val drawTileSide = tileSide * zoom() * scale
 
                         // Calculer le point central de la case en bas à droite
                         val bottomRightCenterX = (patternGridSize * drawTileSide) - (drawTileSide / 2)
@@ -128,11 +129,9 @@ fun CustomDragTarget(
                     LocalDragDropState.draggedPattern = currentState
 
                     //On calcule le centre exact de la Box pour y accrocher la souris Desktop
-                    val centerOffset = if (boxSize != IntSize.Zero) {
-                        Offset(boxSize.width / 2f, boxSize.height / 2f)
-                    } else {
-                        pointerOffset // Sécurité si la taille n'est pas encore calculée
-                    }
+                    // The drag source is laid out as a ghostSide x ghostSide square.
+                    val side = ghostSide()
+                    val centerOffset = Offset(side / 2f, side / 2f)
 
                     buildTextTransferData("LOCAL_PATTERN", dragOffset = centerOffset)
                 } else {
@@ -149,7 +148,7 @@ fun CustomDragTarget(
                 val width = constraints.maxWidth
                 val height = constraints.maxHeight
 
-                val gSide = ghostSizePx.width.toInt().coerceAtLeast(1)
+                val gSide = ghostSide()
 
                 val placeable = measurable.measure(
                     Constraints.fixed(gSide, gSide)
@@ -166,7 +165,6 @@ fun CustomDragTarget(
                     }
                 }
             }
-            .onSizeChanged { boxSize = it }
             .then(dragSourceModifier),
         contentAlignment = Alignment.TopCenter
     ) {
@@ -179,7 +177,8 @@ fun CustomDragTarget(
 @Composable
 fun CustomDropTarget(
     modifier: Modifier = Modifier,
-    onDropPattern: (PatternMovable, Offset) -> Unit,
+    /** Places the pattern; returns false when nothing was placed (dropped beside the grid). */
+    onDropPattern: (PatternMovable, Offset) -> Boolean,
     visual: @Composable () -> Unit
 ) {
     var layoutCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -192,11 +191,12 @@ fun CustomDropTarget(
                     val pattern = LocalDragDropState.draggedPattern
                     if (pattern != null) {
                         val dropPosition = layoutCoordinates?.let { event.getPositionIn(it) } ?: Offset.Zero
-                        onDropPattern(pattern, dropPosition)
+                        val placed = onDropPattern(pattern, dropPosition)
 
                         // Clean up memory after the drop
                         LocalDragDropState.draggedPattern = null
-                        return true
+                        // A refused drop lets the system animate the preview back.
+                        return placed
                     }
                 }
                 return false
