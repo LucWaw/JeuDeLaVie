@@ -18,3 +18,4 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 .fleet
 /.ai/mcp/mcp.json
+/androidApp/release/androidApp-release.aab
