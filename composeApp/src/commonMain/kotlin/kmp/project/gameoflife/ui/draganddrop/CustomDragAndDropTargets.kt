@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kmp.project.gameoflife.buildTextTransferData
 import kmp.project.gameoflife.domain.modele.PatternMovable
 import kmp.project.gameoflife.getPositionIn
+import androidx.compose.ui.util.fastForEach
 import kmp.project.gameoflife.getText
 import kmp.project.gameoflife.hasText
 import kotlin.math.min
@@ -81,27 +82,33 @@ fun CustomDragTarget(
                         val startX = (size.width / 2f) - bottomRightCenterX
                         val startY = (size.height / 2f) - bottomRightCenterY
 
-                        for (i in 0 until patternGridSize) {
-                            for (j in 0 until patternGridSize) {
-                                // Plus de risque de négatif, on part de startX et startY !
-                                val topLeft = Offset(startX + j * drawTileSide, startY + i * drawTileSide)
-                                val rectSize = Size(drawTileSide, drawTileSide)
-
-                                if (currentState.cells.contains(Pair(i, j))) {
-                                    drawRect(
-                                        color = colorOfColoredCells,
-                                        topLeft = topLeft,
-                                        size = rectSize,
-                                        style = Fill
-                                    )
-                                }
-                                drawRect(
-                                    color = outlineColor,
-                                    topLeft = topLeft,
-                                    size = rectSize,
-                                    style = Stroke(width = 1.dp.toPx())
-                                )
-                            }
+                        // Living cells first, then the grid lines on top. Only the living
+                        // cells are visited, so a large pattern stays cheap to draw.
+                        val rectSize = Size(drawTileSide, drawTileSide)
+                        currentState.cells.fastForEach { (row, col) ->
+                            drawRect(
+                                color = colorOfColoredCells,
+                                topLeft = Offset(startX + col * drawTileSide, startY + row * drawTileSide),
+                                size = rectSize,
+                                style = Fill
+                            )
+                        }
+                        val lineWidth = 1.dp.toPx()
+                        val patternSide = patternGridSize * drawTileSide
+                        for (i in 0..patternGridSize) {
+                            val offset = i * drawTileSide
+                            drawLine(
+                                color = outlineColor,
+                                start = Offset(startX + offset, startY),
+                                end = Offset(startX + offset, startY + patternSide),
+                                strokeWidth = lineWidth
+                            )
+                            drawLine(
+                                color = outlineColor,
+                                start = Offset(startX, startY + offset),
+                                end = Offset(startX + patternSide, startY + offset),
+                                strokeWidth = lineWidth
+                            )
                         }
                     }
                 }

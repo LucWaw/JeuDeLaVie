@@ -1,7 +1,6 @@
 package kmp.project.gameoflife.data.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -18,6 +17,6 @@ interface PatternDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(pattern: Pattern)
 
-    @Delete
-    suspend fun delete(pattern: Pattern)
+    @Query("DELETE FROM Pattern WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 }
