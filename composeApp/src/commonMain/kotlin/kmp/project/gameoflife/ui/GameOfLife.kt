@@ -63,6 +63,7 @@ fun GameOfLife(
 
     // Game Loop logic
     val cellularSpace by gameOfLifeViewModel.cellularSpace.collectAsStateWithLifecycle()
+    val boardCamera by gameOfLifeViewModel.boardCamera.collectAsStateWithLifecycle()
     LaunchedEffect(buttonsViewModel.isRunning, cellularSpace) {
         if (buttonsViewModel.isRunning) {
             gameOfLifeViewModel.capturePreviousGrid()
@@ -86,6 +87,8 @@ fun GameOfLife(
             rows = gridRows,
             columns = gridCols,
             gameUIState = gameUIState,
+            camera = boardCamera,
+            onCameraChange = gameOfLifeViewModel::updateBoardCamera,
             onCellClick = gameOfLifeViewModel.onCellClick,
             onToggleCell = gameOfLifeViewModel::toggleCell,
             gridChange = { gameOfLifeViewModel.modifyGridSize(it) }

@@ -15,7 +15,7 @@
     <string name="onboarding_color_and"> et </string>
 
     <string name="third_page_title">Dessiner sur la grille</string>
-    <string name="third_page_description">Dessinez sur la grille en maintenant votre doigt ou en tapotant les cases à colorer !</string>
+    <string name="third_page_description">Dessinez sur la grille en maintenant votre doigt ou en tapotant les cases à colorer ! Pincez avec deux doigts pour zoomer et vous déplacer dans la grille.</string>
 
     <string name="fourth_page_title">Changer la vitesse du jeu</string>
     <string name="fourth_page_description">Vous pouvez changer la vitesse de l'animation à l'aide du curseur.</string>
@@ -70,5 +70,7 @@
     <string name="restore_base_patterns">Restaurer les motifs de base</string>
     <string name="restore_base_patterns_info">Si vous avez supprimé certains des motifs d'origine, vous pouvez les restaurer ici.</string>
     <string name="base_patterns_restored">Motifs de base restaurés !</string>
+
+    <string name="show_whole_grid">Afficher toute la grille</string>
 
 </resources>

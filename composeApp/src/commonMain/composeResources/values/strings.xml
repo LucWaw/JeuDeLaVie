@@ -15,7 +15,7 @@
     <string name="onboarding_color_and"> and </string>
 
     <string name="third_page_title">Draw on the grid</string>
-    <string name="third_page_description">Draw on the grid by holding your finger down or tapping the cells you want to color!</string>
+    <string name="third_page_description">Draw on the grid by holding your finger down or tapping the cells you want to color! Pinch with two fingers to zoom in and move around the grid.</string>
 
     <string name="fourth_page_title">Change game speed</string>
     <string name="fourth_page_description">You can change the animation speed using the slider.</string>
@@ -71,5 +71,7 @@
     <string name="restore_base_patterns">Restore base patterns</string>
     <string name="restore_base_patterns_info">If you deleted some of the original patterns, you can restore them here.</string>
     <string name="base_patterns_restored">Base patterns restored!</string>
+
+    <string name="show_whole_grid">Show the whole grid</string>
 
 </resources>

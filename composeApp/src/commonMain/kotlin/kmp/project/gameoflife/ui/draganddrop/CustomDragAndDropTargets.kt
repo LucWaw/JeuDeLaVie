@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kmp.project.gameoflife.buildTextTransferData
@@ -30,6 +31,7 @@ import kmp.project.gameoflife.getPositionIn
 import androidx.compose.ui.util.fastForEach
 import kmp.project.gameoflife.getText
 import kmp.project.gameoflife.hasText
+import kotlin.math.max
 import kotlin.math.min
 
 
@@ -48,8 +50,16 @@ fun CustomDragTarget(
 ) {
 
 
-    val ghostSizePx = remember(gridSize, tileSide) {
-        Size(tileSide * gridSize * 2, tileSide * gridSize * 2)
+    // The preview is centred on the pointer and drawn at the board's cell size, zoom
+    // included. A large pattern on a zoomed board would need a huge preview: it is capped
+    // to the longest side of the window, which keeps everything within half a window of
+    // the pointer visible.
+    val windowSize = LocalWindowInfo.current.containerSize
+    val maxGhostSide = max(windowSize.width, windowSize.height).toFloat()
+    val ghostSizePx = remember(gridSize, tileSide, maxGhostSide) {
+        val side = tileSide * gridSize * 2
+        val cappedSide = if (maxGhostSide > 0f) min(side, maxGhostSide) else side
+        Size(cappedSide, cappedSide)
     }
 
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
