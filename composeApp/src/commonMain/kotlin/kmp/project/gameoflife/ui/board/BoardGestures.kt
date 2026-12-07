@@ -1,7 +1,6 @@
 package kmp.project.gameoflife.ui.board
 
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -9,6 +8,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.positionChanged
 
@@ -52,10 +53,17 @@ internal suspend fun PointerInputScope.detectBoardGestures(
     onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit,
 ) {
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
+        // Not awaitFirstDown: it only reacts to the primary mouse button, and the middle
+        // button must reach us to pan.
+        var downEvent: PointerEvent
+        do {
+            downEvent = awaitPointerEvent()
+        } while (!downEvent.changes.all { it.changedToDownIgnoreConsumed() })
+        val down = downEvent.changes.first()
+        val isMouse = down.type == PointerType.Mouse
 
         // Mouse (desktop): dragging with the middle button moves the view.
-        if (down.type == PointerType.Mouse && currentEvent.buttons.isTertiaryPressed) {
+        if (isMouse && downEvent.buttons.isTertiaryPressed) {
             down.consume()
             onTransformStart()
             while (true) {
@@ -67,6 +75,8 @@ internal suspend fun PointerInputScope.detectBoardGestures(
             }
             return@awaitEachGesture
         }
+        // Other mouse buttons than the primary one (right click) do nothing.
+        if (isMouse && !downEvent.buttons.isPrimaryPressed) return@awaitEachGesture
 
         val downTime = down.uptimeMillis
         // Time of the last event handled. Events are handled as soon as they arrive, so it is
