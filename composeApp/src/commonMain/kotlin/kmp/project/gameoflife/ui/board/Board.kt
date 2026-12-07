@@ -50,7 +50,8 @@ import kotlin.math.round
  * @param onCellClick Callback triggered when a cell is tapped. Returns the (row, column) coordinates.
  * @param onToggleCell Callback triggered when a cell's state should be modified.
  * Returns the (row, column) coordinates and an optional boolean for the forced state (null for toggle).
- * @param gridChange Callback triggered when the board size changes, providing the new [Size].
+ * @param gridChange Called with the size of the whole grid as drawn (zoom included) when it
+ * changes.
  */
 @Composable
 fun Board(
@@ -110,9 +111,12 @@ fun Board(
             val currentMaxScale by rememberUpdatedState(maxScale)
             val currentOnCameraChange by rememberUpdatedState(onCameraChange)
 
-            // Size of the whole grid at scale 1, used to size the pattern previews.
-            LaunchedEffect(geometry.width, geometry.height) {
-                gridChange(Size(geometry.width, geometry.height))
+            // Size of the whole grid as drawn, zoom included: the pattern previews shown while
+            // dragging use it to get the same cell size as the board.
+            val drawnGridWidth = geometry.width * visibleCamera.scale
+            val drawnGridHeight = geometry.height * visibleCamera.scale
+            LaunchedEffect(drawnGridWidth, drawnGridHeight) {
+                gridChange(Size(drawnGridWidth, drawnGridHeight))
             }
 
             // The board takes the whole area, so that the zoomed grid can use all of it.
