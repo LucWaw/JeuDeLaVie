@@ -61,13 +61,12 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Settings(
     isTablet: Boolean,
     goBack: () -> Unit,
-    viewModel: ThemeViewModel = koinViewModel()
+    viewModel: ThemeViewModel = koinViewModel(),
 ) {
     val currentTheme by viewModel.themeState.collectAsState()
 
@@ -99,12 +98,12 @@ fun Settings(
                     IconButton(onClick = goBack) {
                         Icon(
                             painter = painterResource(Res.drawable.arrow_back_24px),
-                            contentDescription = stringResource(Res.string.go_back)
+                            contentDescription = stringResource(Res.string.go_back),
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         val dynamicThemeLabel = stringResource(Res.string.theme_system_dynamic)
         val systemClassicLabel = stringResource(Res.string.theme_system_classic)
@@ -122,17 +121,20 @@ fun Settings(
         val selectedOption = options.find { it.second == currentTheme } ?: options.first()
 
         Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(16.dp)
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .padding(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(stringResource(Res.string.theme),
-                    modifier = Modifier.weight(1f))
+                Text(
+                    stringResource(Res.string.theme),
+                    modifier = Modifier.weight(1f),
+                )
                 var isColorDropdownExpanded by remember {
                     mutableStateOf(false)
                 }
@@ -144,18 +146,19 @@ fun Settings(
                     },
                 ) {
                     OutlinedTextField(
-                        modifier = Modifier
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, true),
+                        modifier =
+                            Modifier
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, true),
                         readOnly = true,
                         value = selectedOption.first,
                         onValueChange = {},
                         label = { Text(stringResource(Res.string.selectedColor)) },
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(
-                                expanded = isColorDropdownExpanded
+                                expanded = isColorDropdownExpanded,
                             )
                         },
-                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                     )
 
                     ExposedDropdownMenu(
@@ -180,21 +183,22 @@ fun Settings(
 
             if (currentTheme == ColorTheme.DYNAMIC) {
                 Row(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .padding(top = 8.dp)
+                            .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.info_24px),
                         contentDescription = "Info dynamic color",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = stringResource(Res.string.dynamic_color_info),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -203,7 +207,7 @@ fun Settings(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(stringResource(Res.string.grid_rows), modifier = Modifier.weight(1f))
                 OutlinedTextField(
@@ -215,16 +219,17 @@ fun Settings(
                             viewModel.updateGridRows(if (intValue in 10..100) intValue else defaultRows)
                         }
                     },
-                    modifier = Modifier
-                        .width(100.dp)
-                        .onFocusChanged { focusState ->
-                            isRowsFocused = focusState.isFocused
-                            if (!focusState.isFocused) {
-                                val intValue = rowsText.toIntOrNull() ?: 0
-                                rowsText = if (intValue !in 10..100) defaultRows.toString() else intValue.toString()
-                            }
-                        },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    modifier =
+                        Modifier
+                            .width(100.dp)
+                            .onFocusChanged { focusState ->
+                                isRowsFocused = focusState.isFocused
+                                if (!focusState.isFocused) {
+                                    val intValue = rowsText.toIntOrNull() ?: 0
+                                    rowsText = if (intValue !in 10..100) defaultRows.toString() else intValue.toString()
+                                }
+                            },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
             }
 
@@ -232,7 +237,7 @@ fun Settings(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(stringResource(Res.string.grid_columns), modifier = Modifier.weight(1f))
                 OutlinedTextField(
@@ -244,35 +249,37 @@ fun Settings(
                             viewModel.updateGridColumns(if (intValue in 10..100) intValue else defaultCols)
                         }
                     },
-                    modifier = Modifier
-                        .width(100.dp)
-                        .onFocusChanged { focusState ->
-                            isColsFocused = focusState.isFocused
-                            if (!focusState.isFocused) {
-                                val intValue = columnsText.toIntOrNull() ?: 0
-                                columnsText = if (intValue !in 10..100) defaultCols.toString() else intValue.toString()
-                            }
-                        },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    modifier =
+                        Modifier
+                            .width(100.dp)
+                            .onFocusChanged { focusState ->
+                                isColsFocused = focusState.isFocused
+                                if (!focusState.isFocused) {
+                                    val intValue = columnsText.toIntOrNull() ?: 0
+                                    columnsText = if (intValue !in 10..100) defaultCols.toString() else intValue.toString()
+                                }
+                            },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
             }
 
             Row(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.info_24px),
                     contentDescription = "Info grid size",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = stringResource(Res.string.grid_size_info),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -281,27 +288,25 @@ fun Settings(
             // Restore Patterns Setting
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = stringResource(Res.string.restore_base_patterns),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
                     text = stringResource(Res.string.restore_base_patterns_info),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val restoredMessage = stringResource(Res.string.base_patterns_restored)
                 OutlinedButton(
                     onClick = { viewModel.restoreBasePatterns(restoredMessage) },
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp),
                 ) {
                     Text(stringResource(Res.string.restore_base_patterns))
                 }
             }
         }
-
-
     }
 }

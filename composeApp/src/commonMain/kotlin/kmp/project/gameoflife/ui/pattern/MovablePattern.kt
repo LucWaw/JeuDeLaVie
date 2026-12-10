@@ -39,14 +39,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.window.Dialog
 import gameoflife.composeapp.generated.resources.Res
 import gameoflife.composeapp.generated.resources.add_24px
@@ -71,7 +71,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.min
 
-
 @Composable
 fun PatternsUI(
     modifier: Modifier = Modifier,
@@ -92,42 +91,48 @@ fun PatternsUI(
 ) {
     val toastManager: ToastManager = koinInject()
 
-    val tileSide = if (boardGridSize != Size.Zero && gridCols > 0 && gridRows > 0) {
-        min(boardGridSize.width / gridCols, boardGridSize.height / gridRows)
-    } else {
-        20f // Fallback
-    }
+    val tileSide =
+        if (boardGridSize != Size.Zero && gridCols > 0 && gridRows > 0) {
+            min(boardGridSize.width / gridCols, boardGridSize.height / gridRows)
+        } else {
+            20f // Fallback
+        }
 
     var showGridCustomPatternDialog by remember { mutableStateOf(false) }
 
     if (showGridCustomPatternDialog) {
         // Logique de sélection automatique ou manuelle
         val customPatternEmptyError = stringResource(Res.string.custom_pattern_empty_error)
-        val customPatternCurrentShortSaved = stringResource(
-            Res.string.custom_pattern_saved,
-            stringResource(Res.string.current_grid_short)
-        )
-        val customPatternPreviousShortSaved = stringResource(
-            Res.string.custom_pattern_saved,
-            stringResource(Res.string.previous_grid_short)
-        )
+        val customPatternCurrentShortSaved =
+            stringResource(
+                Res.string.custom_pattern_saved,
+                stringResource(Res.string.current_grid_short),
+            )
+        val customPatternPreviousShortSaved =
+            stringResource(
+                Res.string.custom_pattern_saved,
+                stringResource(Res.string.previous_grid_short),
+            )
 
         when {
             // Case 1: Both grids are empty
             currentGrid.isEmpty() && previousGrid.isEmpty() -> {
                 onAddCustomPattern(emptySet(), customPatternEmptyError)
-                showGridCustomPatternDialog = false 
+                showGridCustomPatternDialog = false
             }
+
             // Case 2: Grids are identical or only current grid has cells
             currentGrid == previousGrid || previousGrid.isEmpty() -> {
                 onAddCustomPattern(currentGrid, customPatternCurrentShortSaved)
                 showGridCustomPatternDialog = false
             }
+
             // Case 3: Only previous grid has cells
             currentGrid.isEmpty() -> {
                 onAddCustomPattern(previousGrid, customPatternPreviousShortSaved)
                 showGridCustomPatternDialog = false
             }
+
             // Case 4: Both grids have different cells, show choice dialog
             else -> {
                 SelectGridForCustomPatternDialogCustom(
@@ -137,7 +142,7 @@ fun PatternsUI(
                     },
                     onConfirmPreviousGridPattern = {
                         onAddCustomPattern(previousGrid, customPatternPreviousShortSaved)
-                    }
+                    },
                 )
             }
         }
@@ -155,21 +160,22 @@ fun PatternsUI(
             rows = GridCells.Fixed(visibleRows),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.height(gridHeight).padding(top = 4.dp, start = 8.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             item(key = "add_pattern", contentType = "add_pattern") {
                 val runningText = stringResource(Res.string.cant_add_pattern_while_game_running)
                 Button(
-                    modifier = Modifier
-                        .width(rowHeight - 50.dp)
-                        .fillMaxHeight()
-                        .border(
-                            BorderStroke(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.tertiary
+                    modifier =
+                        Modifier
+                            .width(rowHeight - 50.dp)
+                            .fillMaxHeight()
+                            .border(
+                                BorderStroke(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                ),
+                                MaterialTheme.shapes.medium,
                             ),
-                            MaterialTheme.shapes.medium
-                        ),
                     shape = MaterialTheme.shapes.medium,
                     onClick = {
                         if (!isGameRunning) {
@@ -178,10 +184,11 @@ fun PatternsUI(
                             toastManager.show(runningText)
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.tertiary
-                    )
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.tertiary,
+                        ),
                 ) {
                     Icon(
                         modifier = Modifier.size(32.dp),
@@ -193,7 +200,7 @@ fun PatternsUI(
             items(
                 count = patterns.size,
                 key = { index -> patterns[index].id },
-                contentType = { "pattern" }
+                contentType = { "pattern" },
             ) { index ->
                 val pattern = patterns[index]
                 val isSelected = selectedPatternIds.contains(pattern.id)
@@ -207,7 +214,7 @@ fun PatternsUI(
                     zoom = boardZoom,
                     isEditingMode = isEditingMode,
                     isSelected = isSelected,
-                    onSelect = { onTogglePatternSelection(pattern.id) }
+                    onSelect = { onTogglePatternSelection(pattern.id) },
                 )
             }
         }
@@ -218,55 +225,55 @@ fun PatternsUI(
 fun SelectGridForCustomPatternDialogCustom(
     onDismissRequest: () -> Unit,
     onConfirmCurrentGridPattern: () -> Unit,
-    onConfirmPreviousGridPattern: () -> Unit
+    onConfirmPreviousGridPattern: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
         Surface(
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             GridDialogContent(
                 onDismissRequest,
                 onConfirmCurrentGridPattern,
                 onConfirmPreviousGridPattern,
-                stringResource(Res.string.custom_pattern)
+                stringResource(Res.string.custom_pattern),
             )
         }
     }
 }
-
 
 @Composable
 fun GridDialogContent(
     onDismissRequest: () -> Unit,
     onConfirmCurrentGridPattern: () -> Unit,
     onConfirmPreviousGridPattern: () -> Unit,
-    title: String
+    title: String,
 ) {
-
     Column(
-        modifier = Modifier
-            .padding(24.dp)
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier =
+            Modifier
+                .padding(24.dp)
+                .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(text = title, style = MaterialTheme.typography.titleLarge)
         val previousGrid = stringResource(Res.string.custom_pattern_previous_grid)
         val currentGrid = stringResource(Res.string.custom_pattern_current_grid)
 
-
         data class GridRadioOptions(
             val name: String,
-            val method: () -> Unit
+            val method: () -> Unit,
         )
 
-        val gridRadioOptions = listOf(
-            GridRadioOptions(currentGrid) { onConfirmCurrentGridPattern() },
-            GridRadioOptions(previousGrid) { onConfirmPreviousGridPattern() }
-        )
+        val gridRadioOptions =
+            listOf(
+                GridRadioOptions(currentGrid) { onConfirmCurrentGridPattern() },
+                GridRadioOptions(previousGrid) { onConfirmPreviousGridPattern() },
+            )
 
         val (selectedOption, onOptionSelected) = remember { mutableStateOf(gridRadioOptions[0].name) }
 
@@ -278,19 +285,18 @@ fun GridDialogContent(
                         .selectable(
                             selected = (options.name == selectedOption),
                             onClick = { onOptionSelected(options.name) },
-                            role = Role.RadioButton
-                        )
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                            role = Role.RadioButton,
+                        ).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(
                         selected = (options.name == selectedOption),
-                        onClick = { onOptionSelected(options.name) }
+                        onClick = { onOptionSelected(options.name) },
                     )
                     Text(
                         text = options.name,
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(start = 16.dp)
+                        modifier = Modifier.padding(start = 16.dp),
                     )
                 }
             }
@@ -298,7 +304,7 @@ fun GridDialogContent(
 
         Row(
             horizontalArrangement = Arrangement.End,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             TextButton(onClick = onDismissRequest) {
                 Text(text = stringResource(resource = Res.string.no))
@@ -315,7 +321,6 @@ fun GridDialogContent(
     }
 }
 
-
 @Composable
 fun Pattern(
     pattern: PatternMovable,
@@ -326,60 +331,61 @@ fun Pattern(
     zoom: () -> Float = { 1f },
     isEditingMode: Boolean = false,
     isSelected: Boolean = false,
-    onSelect: () -> Unit = {}
+    onSelect: () -> Unit = {},
 ) {
-
-    val patternColor = when (pattern.type) {
-        PatternType.STILL_LIFE -> MaterialTheme.colorScheme.outline
-        PatternType.MOVING -> MaterialTheme.colorScheme.secondary
-        PatternType.CUSTOM -> MaterialTheme.colorScheme.tertiary
-    }
+    val patternColor =
+        when (pattern.type) {
+            PatternType.STILL_LIFE -> MaterialTheme.colorScheme.outline
+            PatternType.MOVING -> MaterialTheme.colorScheme.secondary
+            PatternType.CUSTOM -> MaterialTheme.colorScheme.tertiary
+        }
 
     Box(modifier = modifier.clickable(enabled = isEditingMode) { onSelect() }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(
-                    width = if (isSelected) 2.dp else 1.dp,
-                    color = if (isSelected) MaterialTheme.colorScheme.error else patternColor
-                ),
+                border =
+                    BorderStroke(
+                        width = if (isSelected) 2.dp else 1.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.error else patternColor,
+                    ),
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (isEditingMode) patternColor.copy(alpha = 0.5f) else patternColor
+                contentColor = if (isEditingMode) patternColor.copy(alpha = 0.5f) else patternColor,
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (!isEditingMode) {
-                                Modifier.clickable { rotatePattern() }
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (!isEditingMode) {
+                                    Modifier.clickable { rotatePattern() }
+                                } else {
+                                    Modifier
+                                },
+                            ).padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.rotate_90_degrees_cw_24px),
-                        contentDescription = "Rotate"
+                        contentDescription = "Rotate",
                     )
                 }
             }
 
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, Shapes.medium)
-                    .border(
-                        BorderStroke(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.error else patternColor.copy(alpha = 0.5f)
-                        ),
-                        Shapes.medium
-                    )
-                    .padding(4.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, Shapes.medium)
+                        .border(
+                            BorderStroke(
+                                width = if (isSelected) 3.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.error else patternColor.copy(alpha = 0.5f),
+                            ),
+                            Shapes.medium,
+                        ).padding(4.dp),
             ) {
                 CustomDragTarget(
                     data = getPattern,
@@ -393,7 +399,7 @@ fun Pattern(
                         pattern = pattern,
                         cellColor = patternColor,
                         borderColor = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
@@ -401,20 +407,21 @@ fun Pattern(
 
         if (isEditingMode) {
             Checkbox(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(20.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(20.dp),
                 checked = isSelected,
                 onCheckedChange = { onSelect() },
-                colors = CheckboxDefaults.colors(
-                    checkedColor = MaterialTheme.colorScheme.error
-                )
+                colors =
+                    CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.error,
+                    ),
             )
         }
     }
 }
-
 
 /**
  * Draws [pattern] in one pass. The cost depends on the number of living cells, not on
@@ -429,27 +436,28 @@ private fun PatternThumbnail(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.drawWithCache {
-            val gridSize = pattern.gridSize.coerceAtLeast(1)
-            // Square cells from the top-left corner, sized on the width.
-            val tile = size.width / gridSize
-            val borderWidth = 0.4.dp.toPx()
-            val cellSize = Size(tile, tile)
-            // The border is drawn inside the cell, like Modifier.border.
-            val borderSize = Size(tile - borderWidth, tile - borderWidth)
-            val border = Stroke(width = borderWidth)
-            onDrawBehind {
-                pattern.cells.fastForEach { (row, col) ->
-                    val topLeft = Offset(col * tile, row * tile)
-                    drawRect(color = cellColor, topLeft = topLeft, size = cellSize)
-                    drawRect(
-                        color = borderColor,
-                        topLeft = Offset(topLeft.x + borderWidth / 2, topLeft.y + borderWidth / 2),
-                        size = borderSize,
-                        style = border
-                    )
+        modifier =
+            modifier.drawWithCache {
+                val gridSize = pattern.gridSize.coerceAtLeast(1)
+                // Square cells from the top-left corner, sized on the width.
+                val tile = size.width / gridSize
+                val borderWidth = 0.4.dp.toPx()
+                val cellSize = Size(tile, tile)
+                // The border is drawn inside the cell, like Modifier.border.
+                val borderSize = Size(tile - borderWidth, tile - borderWidth)
+                val border = Stroke(width = borderWidth)
+                onDrawBehind {
+                    pattern.cells.fastForEach { (row, col) ->
+                        val topLeft = Offset(col * tile, row * tile)
+                        drawRect(color = cellColor, topLeft = topLeft, size = cellSize)
+                        drawRect(
+                            color = borderColor,
+                            topLeft = Offset(topLeft.x + borderWidth / 2, topLeft.y + borderWidth / 2),
+                            size = borderSize,
+                            style = border,
+                        )
+                    }
                 }
-            }
-        }
+            },
     )
 }

@@ -26,6 +26,5 @@ class MainActivity : ComponentActivity() {
             }
             App(isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded)
         }
-
     }
 }

@@ -7,10 +7,8 @@ import androidx.room.Query
 import kmp.project.gameoflife.data.entity.Pattern
 import kotlinx.coroutines.flow.Flow
 
-
 @Dao
 interface PatternDao {
-
     @Query("SELECT * FROM Pattern ORDER BY id DESC")
     fun getAllPatterns(): Flow<List<Pattern>>
 

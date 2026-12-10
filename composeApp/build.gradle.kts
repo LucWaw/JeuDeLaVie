@@ -22,8 +22,6 @@ kotlin {
 
     jvm("desktop")
 
-
-
     sourceSets {
         val desktopMain by getting
 
@@ -81,7 +79,6 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-
 compose.desktop {
     application {
         mainClass = "kmp.project.gameoflife.MainKt"
@@ -93,7 +90,6 @@ compose.desktop {
             windows {
                 shortcut = true
                 iconFile.set(project.file("icon.ico"))
-
             }
         }
     }

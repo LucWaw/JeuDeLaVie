@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-class PatternRepository(private val database: GameOfLifeDatabase) {
+class PatternRepository(
+    private val database: GameOfLifeDatabase,
+) {
     suspend fun addPattern(pattern: PatternMovable) {
         // RLE encoding grows with the pattern area: keep it off the main thread.
         val entity = withContext(Dispatchers.Default) { pattern.toEntity() }
@@ -18,9 +20,12 @@ class PatternRepository(private val database: GameOfLifeDatabase) {
 
     // RLE decoding of every pattern runs again on each change of the table: keep it off
     // the main thread.
-    val patterns: Flow<List<PatternMovable>> = database.patternDao().getAllPatterns()
-        .map { patterns -> patterns.map { it.toDomain() } }
-        .flowOn(Dispatchers.Default)
+    val patterns: Flow<List<PatternMovable>> =
+        database
+            .patternDao()
+            .getAllPatterns()
+            .map { patterns -> patterns.map { it.toDomain() } }
+            .flowOn(Dispatchers.Default)
 
     /** Deletes all the patterns at once, so the pattern list is reloaded only once. */
     suspend fun deletePatterns(ids: List<Long>) {

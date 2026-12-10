@@ -100,12 +100,13 @@ internal suspend fun PointerInputScope.detectBoardGestures(
         }
 
         while (true) {
-            val event: PointerEvent? = if (mode == BoardGestureMode.Pending && !delayElapsed) {
-                val remaining = DRAW_DELAY_MS - (lastEventTime - downTime)
-                withTimeoutOrNull(remaining.coerceAtLeast(1L)) { awaitPointerEvent() }
-            } else {
-                awaitPointerEvent()
-            }
+            val event: PointerEvent? =
+                if (mode == BoardGestureMode.Pending && !delayElapsed) {
+                    val remaining = DRAW_DELAY_MS - (lastEventTime - downTime)
+                    withTimeoutOrNull(remaining.coerceAtLeast(1L)) { awaitPointerEvent() }
+                } else {
+                    awaitPointerEvent()
+                }
 
             if (event == null) {
                 // The delay ran out with a single finger down.
@@ -128,8 +129,13 @@ internal suspend fun PointerInputScope.detectBoardGestures(
                         }
                     }
 
-                    BoardGestureMode.Drawing -> onStrokeEnd()
-                    BoardGestureMode.Transforming -> Unit
+                    BoardGestureMode.Drawing -> {
+                        onStrokeEnd()
+                    }
+
+                    BoardGestureMode.Transforming -> {
+                        Unit
+                    }
                 }
                 event.changes.forEach { it.consume() }
                 break

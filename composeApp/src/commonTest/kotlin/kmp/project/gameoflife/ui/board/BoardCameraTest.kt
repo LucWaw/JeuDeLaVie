@@ -9,14 +9,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BoardCameraTest {
-
     // 20 rows x 40 columns, 10 px per cell: the viewport is 400 x 200 px.
     private val geometry = BoardGeometry(rows = 20, columns = 40, baseTileSize = 10f)
 
-    private fun assertOffsetEquals(expected: Offset, actual: Offset, tolerance: Float = 0.001f) {
+    private fun assertOffsetEquals(
+        expected: Offset,
+        actual: Offset,
+        tolerance: Float = 0.001f,
+    ) {
         assertTrue(
             abs(expected.x - actual.x) <= tolerance && abs(expected.y - actual.y) <= tolerance,
-            "Expected $expected but was $actual"
+            "Expected $expected but was $actual",
         )
     }
 
@@ -128,9 +131,14 @@ class BoardCameraTest {
         val camera = BoardCamera()
         val centroid = Offset(200f, 100f) // grid point (20, 10) at scale 1
 
-        val zoomed = camera.transformed(
-            zoom = 2f, centroid = centroid, pan = Offset.Zero, geometry = geometry, maxScale = 10f
-        )
+        val zoomed =
+            camera.transformed(
+                zoom = 2f,
+                centroid = centroid,
+                pan = Offset.Zero,
+                geometry = geometry,
+                maxScale = 10f,
+            )
 
         assertEquals(2f, zoomed.scale)
         assertEquals(Pair(10, 20), zoomed.cellAt(centroid, geometry))
@@ -142,10 +150,14 @@ class BoardCameraTest {
         // Cells are 20 px at scale 2. Moving the fingers 40 px left moves the view 2 cells right.
         val camera = BoardCamera(scale = 2f, origin = Offset(10f, 5f))
 
-        val panned = camera.transformed(
-            zoom = 1f, centroid = Offset(160f, 100f), pan = Offset(-40f, 0f),
-            geometry = geometry, maxScale = 10f
-        )
+        val panned =
+            camera.transformed(
+                zoom = 1f,
+                centroid = Offset(160f, 100f),
+                pan = Offset(-40f, 0f),
+                geometry = geometry,
+                maxScale = 10f,
+            )
 
         assertOffsetEquals(Offset(12f, 5f), panned.origin)
     }
@@ -157,11 +169,11 @@ class BoardCameraTest {
 
         assertEquals(
             3f,
-            camera.transformed(10f, centroid, Offset.Zero, geometry, maxScale = 3f).scale
+            camera.transformed(10f, centroid, Offset.Zero, geometry, maxScale = 3f).scale,
         )
         assertEquals(
             1f,
-            camera.transformed(0.1f, centroid, Offset.Zero, geometry, maxScale = 3f).scale
+            camera.transformed(0.1f, centroid, Offset.Zero, geometry, maxScale = 3f).scale,
         )
     }
 

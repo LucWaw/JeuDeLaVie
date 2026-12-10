@@ -21,33 +21,32 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 
+val appModule =
+    module {
+        single<GameOfLifeDatabase> {
+            val builder = get<RoomDatabase.Builder<GameOfLifeDatabase>>()
 
-val appModule = module {
-    single<GameOfLifeDatabase> {
-        val builder = get<RoomDatabase.Builder<GameOfLifeDatabase>>()
+            builder
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .addCallback(DatabaseCallback)
+                .build()
+        }
 
-        builder
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .addCallback(DatabaseCallback)
-            .build()
+        // Services / Repositories
+        singleOf(::PatternRepository)
+        singleOf(::ThemeRepository)
+
+        // Use Cases (Logic)
+        factoryOf(::AddAPattern)
+        factoryOf(::DeletePattern)
+        factoryOf(::GetAllPatterns)
+
+        // ViewModels
+        viewModelOf(::GameOfLifeViewModel)
+        viewModelOf(::ButtonsViewModel)
+        viewModelOf(::MovablePatternViewModel)
+        viewModelOf(::ThemeViewModel)
     }
-
-
-    // Services / Repositories
-    singleOf(::PatternRepository)
-    singleOf(::ThemeRepository)
-
-    // Use Cases (Logic)
-    factoryOf(::AddAPattern)
-    factoryOf(::DeletePattern)
-    factoryOf(::GetAllPatterns)
-
-    // ViewModels
-    viewModelOf(::GameOfLifeViewModel)
-    viewModelOf(::ButtonsViewModel)
-    viewModelOf(::MovablePatternViewModel)
-    viewModelOf(::ThemeViewModel)
-}
 
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {

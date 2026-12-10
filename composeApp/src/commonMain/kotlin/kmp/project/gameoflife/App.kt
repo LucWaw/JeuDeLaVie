@@ -36,26 +36,27 @@ fun App(isTablet: Boolean = false) {
     val theme by themeViewModel.themeState.collectAsState()
 
     DragAndDropTheme(theme = theme) {
-
         NavHost(navController, startDestination = Screens.Game.route) {
             composable(Screens.Game.route) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = MaterialTheme.colorScheme.background,
                 ) {
                     if (showOnboarding) {
                         OnboardingScreen(
                             onFinished = {
                                 onboardingUtils.setOnboardingCompleted()
                                 showOnboarding = false
-                            }
+                            },
                         )
                     } else {
                         GameOfLife(
-                            isTablet = isTablet, showOnboarding = {
+                            isTablet = isTablet,
+                            showOnboarding = {
                                 showOnboarding = true
-                            }, modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-                            goToSettings = { navController.navigate(Screens.Settings.route) }
+                            },
+                            modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
+                            goToSettings = { navController.navigate(Screens.Settings.route) },
                         )
                     }
                 }
@@ -63,15 +64,17 @@ fun App(isTablet: Boolean = false) {
             composable(Screens.Settings.route) {
                 Settings(
                     isTablet = isTablet,
-                    goBack = { popBackStack(navController, Screens.Settings) }
+                    goBack = { popBackStack(navController, Screens.Settings) },
                 )
             }
         }
     }
 }
 
-
-fun popBackStack(navController: NavController, currentScreen: Screens) {
+fun popBackStack(
+    navController: NavController,
+    currentScreen: Screens,
+) {
     navController.currentBackStackEntry?.destination?.route?.let {
         if (it == currentScreen.route) {
             navController.popBackStack()

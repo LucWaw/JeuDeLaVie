@@ -35,7 +35,10 @@ data class BoardGeometry(
 }
 
 /** Inclusive range of rows and columns that are at least partly inside the viewport. */
-data class VisibleCells(val rows: IntRange, val columns: IntRange)
+data class VisibleCells(
+    val rows: IntRange,
+    val columns: IntRange,
+)
 
 /**
  * Zoom and pan of the board.
@@ -56,7 +59,6 @@ data class BoardCamera(
     val scale: Float = 1f,
     val origin: Offset = Offset.Zero,
 ) {
-
     /** True when the grid is zoomed in, false when the whole grid is visible. */
     val isZoomed: Boolean get() = scale > 1f + ZOOM_EPSILON
 
@@ -64,7 +66,11 @@ data class BoardCamera(
     fun tileSize(geometry: BoardGeometry): Float = geometry.baseTileSize * scale
 
     /** Top-left corner on screen of the cell at ([row], [column]). */
-    fun cellTopLeft(row: Int, column: Int, geometry: BoardGeometry): Offset {
+    fun cellTopLeft(
+        row: Int,
+        column: Int,
+        geometry: BoardGeometry,
+    ): Offset {
         val tile = tileSize(geometry)
         return Offset((column - origin.x) * tile, (row - origin.y) * tile)
     }
@@ -73,7 +79,10 @@ data class BoardCamera(
      * Cell under [screenPoint], as (row, column), without checking the grid bounds.
      * Used to anchor dropped patterns, which may stick out of the grid.
      */
-    fun rawCellAt(screenPoint: Offset, geometry: BoardGeometry): Pair<Int, Int> {
+    fun rawCellAt(
+        screenPoint: Offset,
+        geometry: BoardGeometry,
+    ): Pair<Int, Int> {
         val tile = tileSize(geometry)
         val column = floor(origin.x + screenPoint.x / tile).toInt()
         val row = floor(origin.y + screenPoint.y / tile).toInt()
@@ -81,7 +90,10 @@ data class BoardCamera(
     }
 
     /** Cell under [screenPoint], as (row, column), or null when the point is outside the grid. */
-    fun cellAt(screenPoint: Offset, geometry: BoardGeometry): Pair<Int, Int>? {
+    fun cellAt(
+        screenPoint: Offset,
+        geometry: BoardGeometry,
+    ): Pair<Int, Int>? {
         if (geometry.baseTileSize <= 0f) return null
         val (row, column) = rawCellAt(screenPoint, geometry)
         return if (row in 0 until geometry.rows && column in 0 until geometry.columns) {
@@ -95,7 +107,12 @@ data class BoardCamera(
     fun visibleCells(geometry: BoardGeometry): VisibleCells {
         val tile = tileSize(geometry)
         if (tile <= 0f) return VisibleCells(IntRange.EMPTY, IntRange.EMPTY)
-        fun range(origin: Float, viewport: Float, count: Int): IntRange {
+
+        fun range(
+            origin: Float,
+            viewport: Float,
+            count: Int,
+        ): IntRange {
             val first = max(0, floor(origin).toInt())
             val last = min(count - 1, ceil(origin + viewport / tile).toInt() - 1)
             return first..last
@@ -111,11 +128,19 @@ data class BoardCamera(
      * On each axis, a grid smaller than the viewport is centred, and a grid bigger than the
      * viewport always covers it: panning stops at the grid edges.
      */
-    fun constrained(geometry: BoardGeometry, maxScale: Float): BoardCamera {
+    fun constrained(
+        geometry: BoardGeometry,
+        maxScale: Float,
+    ): BoardCamera {
         val newScale = scale.coerceIn(1f, max(1f, maxScale))
         val tile = geometry.baseTileSize * newScale
         if (tile <= 0f) return BoardCamera(newScale, origin)
-        fun axis(origin: Float, viewport: Float, count: Int): Float {
+
+        fun axis(
+            origin: Float,
+            viewport: Float,
+            count: Int,
+        ): Float {
             val visibleCount = viewport / tile
             return if (visibleCount >= count) {
                 // The whole axis fits: centre it (the origin is then zero or negative).
@@ -126,10 +151,11 @@ data class BoardCamera(
         }
         return BoardCamera(
             scale = newScale,
-            origin = Offset(
-                axis(origin.x, geometry.viewportWidth, geometry.columns),
-                axis(origin.y, geometry.viewportHeight, geometry.rows),
-            ),
+            origin =
+                Offset(
+                    axis(origin.x, geometry.viewportWidth, geometry.columns),
+                    axis(origin.y, geometry.viewportHeight, geometry.rows),
+                ),
         )
     }
 

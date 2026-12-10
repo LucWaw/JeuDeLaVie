@@ -35,7 +35,7 @@ import java.awt.dnd.DropTargetDropEvent
 import java.io.File
 import java.lang.reflect.Field
 
-class JVMPlatform: Platform {
+class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
     override val isDynamicColorSupported: Boolean = false
 }
@@ -43,45 +43,47 @@ class JVMPlatform: Platform {
 actual fun getPlatform(): Platform = JVMPlatform()
 
 @Composable
-actual fun GifImage(ressources: DrawableResource, modifier: Modifier) {
+actual fun GifImage(
+    ressources: DrawableResource,
+    modifier: Modifier,
+) {
     Image(
         painter = painterResource(ressources),
         contentDescription = null,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     )
 }
-
-
 
 // Build data using Desktop's StringSelection and Transferable wrappers
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun buildTextTransferData(text: String, dragOffset: Offset): DragAndDropTransferData {
-    return DragAndDropTransferData(
+actual fun buildTextTransferData(
+    text: String,
+    dragOffset: Offset,
+): DragAndDropTransferData =
+    DragAndDropTransferData(
         transferable = DragAndDropTransferable(StringSelection(text)),
-        supportedActions = listOf(
-            DragAndDropTransferAction.Copy,
-            DragAndDropTransferAction.Move,
-            DragAndDropTransferAction.Link,
-        ),
-        dragDecorationOffset = dragOffset
+        supportedActions =
+            listOf(
+                DragAndDropTransferAction.Copy,
+                DragAndDropTransferAction.Move,
+                DragAndDropTransferAction.Link,
+            ),
+        dragDecorationOffset = dragOffset,
     )
-}
-
 
 // Check if AWT payload contains a string
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun DragAndDropEvent.hasText(): Boolean {
-    return try {
+actual fun DragAndDropEvent.hasText(): Boolean =
+    try {
         this.awtTransferable.isDataFlavorSupported(DataFlavor.stringFlavor)
     } catch (_: Exception) {
         false
     }
-}
 
 // Extract the string using AWT DataFlavors
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun DragAndDropEvent.getText(): String? {
-    return try {
+actual fun DragAndDropEvent.getText(): String? =
+    try {
         val transferable = this.awtTransferable
         if (transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) {
             transferable.getTransferData(DataFlavor.stringFlavor) as? String
@@ -91,22 +93,22 @@ actual fun DragAndDropEvent.getText(): String? {
     } catch (_: Exception) {
         null
     }
-}
 
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset {
-    return try {
+actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset =
+    try {
         // Compose DragAndDropEvent on Desktop wraps AWT events.
         // We use reflection to access the underlying AWT event location.
         val field: Field = this.javaClass.getDeclaredField("nativeEvent")
         field.isAccessible = true
         val nativeEvent = field.get(this)
 
-        val point = when (nativeEvent) {
-            is DropTargetDragEvent -> nativeEvent.location
-            is DropTargetDropEvent -> nativeEvent.location
-            else -> null
-        }
+        val point =
+            when (nativeEvent) {
+                is DropTargetDragEvent -> nativeEvent.location
+                is DropTargetDropEvent -> nativeEvent.location
+                else -> null
+            }
 
         if (point != null) {
             container.windowToLocal(Offset(point.x.toFloat(), point.y.toFloat()))
@@ -116,51 +118,44 @@ actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset 
     } catch (_: Exception) {
         Offset.Zero
     }
-}
 
 fun getDatabaseBuilder(): RoomDatabase.Builder<GameOfLifeDatabase> {
     val dbFile = File(System.getProperty("java.io.tmpdir"), GameOfLifeDatabase.DB_NAME)
-    return Room.databaseBuilder<GameOfLifeDatabase>(
-        name = dbFile.absolutePath,
-    ).setDriver(BundledSQLiteDriver())
+    return Room
+        .databaseBuilder<GameOfLifeDatabase>(
+            name = dbFile.absolutePath,
+        ).setDriver(BundledSQLiteDriver())
 }
 
 @Composable
-actual fun platformColors(
-    useDarkTheme: Boolean
-): ColorScheme {
-    return if (useDarkTheme) DarkColorScheme else LightColorScheme
-}
+actual fun platformColors(useDarkTheme: Boolean): ColorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme
 
-actual fun platformModule(): Module = module {
-    single<DataStore<Preferences>> {
-        createDataStore()
+actual fun platformModule(): Module =
+    module {
+        single<DataStore<Preferences>> {
+            createDataStore()
+        }
+
+        single<ToastManager> { DesktopToastManager() }
+
+        single {
+            getDatabaseBuilder()
+        }
+
+        single<OnboardingUtils> { DesktopOnboardingUtils() }
     }
 
-    single<ToastManager> { DesktopToastManager() }
-
-
-    single {
-        getDatabaseBuilder()
-    }
-
-    single<OnboardingUtils> { DesktopOnboardingUtils() }
-
-}
-
-fun createDataStore(): DataStore<Preferences> {
-    return PreferenceDataStoreFactory.create(
+fun createDataStore(): DataStore<Preferences> =
+    PreferenceDataStoreFactory.create(
         produceFile = {
             // Sur Desktop, on utilise le dossier temporaire ou un dossier utilisateur
             val directory = System.getProperty("java.io.tmpdir")
             File(directory, dataStoreFileName)
-        }
+        },
     )
-}
 
-
-class DesktopToastManager() : ToastManager {
+class DesktopToastManager : ToastManager {
     override fun show(message: String) {
-        //Not planned
+        // Not planned
     }
 }

@@ -13,7 +13,7 @@ object DatabaseCallback : RoomDatabase.Callback() {
     private fun prepopulate(connection: SQLiteConnection) {
         InitialData.patterns.forEach { pattern ->
             connection.execSQL(
-                "INSERT INTO Pattern (id, rle, type) VALUES (${pattern.id}, '${pattern.rle}', '${pattern.type.name}')"
+                "INSERT INTO Pattern (id, rle, type) VALUES (${pattern.id}, '${pattern.rle}', '${pattern.type.name}')",
             )
         }
     }

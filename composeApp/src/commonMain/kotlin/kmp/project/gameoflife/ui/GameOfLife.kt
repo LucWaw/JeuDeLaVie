@@ -40,12 +40,11 @@ import kmp.project.gameoflife.ui.theme.ThemeViewModel
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
-
 @Composable
 fun GameOfLife(
     modifier: Modifier = Modifier,
     isTablet: Boolean = false,
-    goToSettings: ()-> Unit,
+    goToSettings: () -> Unit,
     showOnboarding: () -> Unit,
 ) {
     val gameOfLifeViewModel = koinViewModel<GameOfLifeViewModel>()
@@ -71,7 +70,7 @@ fun GameOfLife(
                 updateCells = { gameOfLifeViewModel.updateCells(it) },
                 addToCounter = { gameOfLifeViewModel.addToCounter() },
                 cellularSpace = cellularSpace,
-                speedFlow = gameOfLifeViewModel.speedState
+                speedFlow = gameOfLifeViewModel.speedState,
             )
         }
     }
@@ -79,9 +78,8 @@ fun GameOfLife(
     Column(
         modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background),
     ) {
-
         Board(
             modifier = Modifier.weight(1f),
             rows = gridRows,
@@ -91,9 +89,8 @@ fun GameOfLife(
             onCameraChange = gameOfLifeViewModel::updateBoardCamera,
             onCellClick = gameOfLifeViewModel.onCellClick,
             onToggleCell = gameOfLifeViewModel::toggleCell,
-            gridChange = { gameOfLifeViewModel.modifyGridSize(it) }
+            gridChange = { gameOfLifeViewModel.modifyGridSize(it) },
         )
-
 
         val boardGridSize by gameOfLifeViewModel.gridSize.collectAsStateWithLifecycle()
         val patterns by patternViewModel.patterns.collectAsStateWithLifecycle()
@@ -107,7 +104,7 @@ fun GameOfLife(
             onAddCustomPattern = { cells, text ->
                 patternViewModel.addCustomPattern(
                     cells,
-                    text
+                    text,
                 )
             },
             onGetPatternById = patternViewModel::getPatternById,
@@ -120,56 +117,55 @@ fun GameOfLife(
             isGameRunning = buttonsViewModel.isRunning,
         )
 
-
-        //Play pause button
+        // Play pause button
         Buttons(
             aliveCells = gameUIState.colored,
-            onResetGrid = { gameOfLifeViewModel.resetGrid()
-                          if (buttonsViewModel.isRunning){
-                              buttonsViewModel.togglePause()
-                          }
-                          },
+            onResetGrid = {
+                gameOfLifeViewModel.resetGrid()
+                if (buttonsViewModel.isRunning) {
+                    buttonsViewModel.togglePause()
+                }
+            },
             isEditingMode = buttonsViewModel.isEditingMode,
             isRunning = buttonsViewModel.isRunning,
             onToggleEditingMode = { buttonsViewModel.toggleEditingMode() },
             onTogglePause = { buttonsViewModel.togglePause() },
             onDeleteSelectedPatterns = {
                 patternViewModel.deletePatterns(buttonsViewModel.selectedPatternIds.toList())
-            }
+            },
         )
-
 
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             SliderSpeed(
                 modifier = Modifier.weight(1f),
-                onPositionChange = { gameOfLifeViewModel.changeSpeedGeneration(it) }
+                onPositionChange = { gameOfLifeViewModel.changeSpeedGeneration(it) },
             )
 
             IconButton(
                 onClick = {
                     showOnboarding()
-                }
+                },
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.info_24px),
                     contentDescription = "Info",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
             IconButton(
                 onClick = {
                     goToSettings()
-                }
+                },
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.settings_24px),
                     contentDescription = "Settings",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -179,7 +175,10 @@ fun GameOfLife(
 }
 
 @Composable
-fun SliderSpeed(modifier: Modifier = Modifier, onPositionChange: (Float) -> Unit) {
+fun SliderSpeed(
+    modifier: Modifier = Modifier,
+    onPositionChange: (Float) -> Unit,
+) {
     var sliderPosition by remember { mutableFloatStateOf(1f) }
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
@@ -187,11 +186,10 @@ fun SliderSpeed(modifier: Modifier = Modifier, onPositionChange: (Float) -> Unit
             onValueChange = {
                 sliderPosition = it
                 onPositionChange(it)
-            }
+            },
         )
     }
 }
-
 
 @Composable
 private fun GenerationCounter(gameUIState: GameUiState) {
@@ -199,13 +197,13 @@ private fun GenerationCounter(gameUIState: GameUiState) {
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shape = RoundedCornerShape(50),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
     ) {
         Text(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             text = "Gen #${gameUIState.generationCounter}",
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
     }
 }

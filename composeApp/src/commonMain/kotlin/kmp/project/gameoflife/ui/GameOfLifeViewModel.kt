@@ -9,15 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class GameOfLifeViewModel() : ViewModel() {
-
+class GameOfLifeViewModel : ViewModel() {
     private val _mutableGameUiState =
         MutableStateFlow(GameUiState())
 
-
     val mutableGameUiState: StateFlow<GameUiState> = _mutableGameUiState.asStateFlow()
 
-    private val _cellularSpace = MutableStateFlow(CellularSpace(15, 15))//size of cellular space will be reinitialized
+    private val _cellularSpace = MutableStateFlow(CellularSpace(15, 15)) // size of cellular space will be reinitialized
     val cellularSpace: StateFlow<CellularSpace> = _cellularSpace.asStateFlow()
 
     private var _previousGrid: Set<Pair<Int, Int>> = emptySet()
@@ -28,10 +26,12 @@ class GameOfLifeViewModel() : ViewModel() {
     val boardCamera: StateFlow<BoardCamera> = _boardCamera.asStateFlow()
 
     private val _speedGeneration = MutableStateFlow(1f)
-    val speedState : StateFlow<Float> = _speedGeneration.asStateFlow()
+    val speedState: StateFlow<Float> = _speedGeneration.asStateFlow()
 
-
-    fun initCellularSpace(gridRow : Int, gridColumn : Int) {
+    fun initCellularSpace(
+        gridRow: Int,
+        gridColumn: Int,
+    ) {
         if (_cellularSpace.value.rows == gridRow && _cellularSpace.value.columns == gridColumn) {
             return
         }
@@ -42,7 +42,7 @@ class GameOfLifeViewModel() : ViewModel() {
         resetBoardCamera()
         _mutableGameUiState.update { currentState ->
             currentState.copy(
-                colored = cellularSpace.value.getAliveCells()
+                colored = cellularSpace.value.getAliveCells(),
             )
         }
     }
@@ -63,7 +63,10 @@ class GameOfLifeViewModel() : ViewModel() {
         }
     }
 
-    fun toggleCell(cellCoordinates: Pair<Int, Int>, forceAlive: Boolean? = null) {
+    fun toggleCell(
+        cellCoordinates: Pair<Int, Int>,
+        forceAlive: Boolean? = null,
+    ) {
         val cell = cellularSpace.value[cellCoordinates]
         if (cell != null) {
             val shouldBeAlive = forceAlive ?: !cell.isAlive
@@ -82,15 +85,14 @@ class GameOfLifeViewModel() : ViewModel() {
         }
     }
 
-
     fun updateCells(colored: Set<Pair<Int, Int>>) {
         // First sync cellular space
         cellularSpace.value.resetGrid()
         colored.forEach { cellularSpace.value[it]?.isAlive = true }
-        
+
         _mutableGameUiState.update { currentState ->
             currentState.copy(
-                colored = colored
+                colored = colored,
             )
         }
     }
@@ -100,7 +102,7 @@ class GameOfLifeViewModel() : ViewModel() {
         _mutableGameUiState.update { currentState ->
             currentState.copy(
                 colored = emptySet(),
-                generationCounter = 0
+                generationCounter = 0,
             )
         }
     }
@@ -113,37 +115,37 @@ class GameOfLifeViewModel() : ViewModel() {
         _boardCamera.value = BoardCamera()
     }
 
-    fun changeSpeedGeneration(speed: Float){
+    fun changeSpeedGeneration(speed: Float) {
         _speedGeneration.update {
             speed
         }
     }
 
-    fun addToCounter(){
-        if(mutableGameUiState.value.colored.isEmpty()){
+    fun addToCounter() {
+        if (mutableGameUiState.value.colored.isEmpty()) {
             resetCounter()
             return
         }
 
         _mutableGameUiState.update { currentState ->
             currentState.copy(
-                generationCounter = currentState.generationCounter + 1
+                generationCounter = currentState.generationCounter + 1,
             )
         }
     }
 
-    private fun resetCounter(){
+    private fun resetCounter() {
         _mutableGameUiState.update { currentState ->
             currentState.copy(
-                generationCounter = 0
+                generationCounter = 0,
             )
         }
     }
 
-    private val _gridSize : MutableStateFlow<Size> = MutableStateFlow(Size.Zero)
-    val gridSize : StateFlow<Size> = _gridSize.asStateFlow()
+    private val _gridSize: MutableStateFlow<Size> = MutableStateFlow(Size.Zero)
+    val gridSize: StateFlow<Size> = _gridSize.asStateFlow()
 
-    fun modifyGridSize(gridSize: Size){
+    fun modifyGridSize(gridSize: Size) {
         _gridSize.value = gridSize
     }
 

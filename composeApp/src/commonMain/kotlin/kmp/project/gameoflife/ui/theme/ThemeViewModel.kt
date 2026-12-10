@@ -15,23 +15,35 @@ import kotlinx.coroutines.launch
 class ThemeViewModel(
     private val repository: ThemeRepository,
     private val patternRepository: PatternRepository,
-    private val toastManager: ToastManager
+    private val toastManager: ToastManager,
 ) : ViewModel() {
-
-    val gridRows = repository.getGridRows().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = 20
-    )
+    val gridRows =
+        repository.getGridRows().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 20,
+        )
 
     private var _gridColumns: kotlinx.coroutines.flow.StateFlow<Int>? = null
+
     fun gridColumns(isTablet: Boolean): kotlinx.coroutines.flow.StateFlow<Int> {
         if (_gridColumns == null) {
-            _gridColumns = repository.getGridColumns(isTablet).stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = if (isTablet || kmp.project.gameoflife.getPlatform().name.startsWith("Java")) 80 else 20
-            )
+            _gridColumns =
+                repository.getGridColumns(isTablet).stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5000),
+                    initialValue =
+                        if (isTablet ||
+                            kmp.project.gameoflife
+                                .getPlatform()
+                                .name
+                                .startsWith("Java")
+                        ) {
+                            80
+                        } else {
+                            20
+                        },
+                )
         }
         return _gridColumns!!
     }
@@ -48,12 +60,12 @@ class ThemeViewModel(
         }
     }
 
-
-    val themeState = repository.theme.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = repository.defaultTheme
-    )
+    val themeState =
+        repository.theme.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = repository.defaultTheme,
+        )
 
     fun updateTheme(newTheme: ColorTheme) {
         viewModelScope.launch {
