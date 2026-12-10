@@ -14,16 +14,19 @@ Conway's Game of Life as a Kotlin Multiplatform / Compose Multiplatform app (And
 ./gradlew :androidApp:assembleRelease     # release build (version code/name in androidApp/build.gradle.kts)
 ./gradlew :composeApp:desktopTest         # desktop/JVM tests of the shared module
 ./gradlew :androidApp:testDebugUnitTest   # Android unit tests
+ktlint '**/src/**/*.kt' '*.gradle.kts' '*/*.gradle.kts'      # lint (add -F to fix)
 ```
 
-Run a single test: `./gradlew :composeApp:desktopTest --tests "kmp.project.gameoflife.SomeTest"` (or `--tests "*SomeTest.method"`). No lint/formatter (ktlint/detekt) is configured.
+Run a single test: `./gradlew :composeApp:desktopTest --tests "kmp.project.gameoflife.SomeTest"` (or `--tests "*SomeTest.method"`). Long builds can be run in the background.
 
-There are currently no tests in `composeApp` (only the template `ExampleUnitTest`/`ExampleInstrumentedTest` in `androidApp`). Long builds can be run in the background.
+Tests: pure logic in `composeApp/src/commonTest` (e.g. `BoardCameraTest`), Compose UI tests with simulated mouse input in `composeApp/src/desktopTest` (`runComposeUiTest`). `androidApp` only has the template tests.
+
+Formatting: ktlint 2.0.0 CLI (Homebrew), `ktlint_official` style, configured in `.editorconfig` (`@Composable` functions are exempt from `function-naming`). Run it with the patterns above: without them it also formats the generated code in `build/` folders, and the quotes stop the shell from expanding `**`. Keep formatting-only changes in their own commit. ktlint is not wired into Gradle or CI yet.
 
 ## Architecture
 
 Two Gradle modules (`settings.gradle.kts`):
-- `composeApp`: KMP library holding all shared code (`commonMain`) plus `androidMain` and `desktopMain` (`jvm("desktop")` target). The desktop entry point is `desktopMain/.../main.kt`.
+- `composeApp`: KMP library holding all shared code (`commonMain`) plus `androidMain` and `desktopMain` (`jvm("desktop")` target). The desktop entry point is `desktopMain/.../Main.kt` (class `MainKt`).
 - `androidApp`: thin Android application shell (`MainActivity`, `AndroidApp`) that depends on `composeApp`.
 
 Dependencies are in `gradle/libs.versions.toml`. Stack: Compose Multiplatform + Material3, Koin (with the Koin compiler plugin), Room (KSP, bundled SQLite), DataStore preferences, Navigation Compose, Coil (Android).
@@ -34,7 +37,7 @@ Dependencies are in `gradle/libs.versions.toml`. Stack: Compose Multiplatform + 
 - `ui/game/GameLoop.kt`: `runGameLoop` evolves the space in a coroutine, delay derived from a speed `StateFlow` (`150 / speed` ms).
 - `ui/`: `GameOfLifeViewModel`, `ButtonsViewModel`, `MovablePatternViewModel`, `ThemeViewModel`, with `GameUiState`; composables in `board/`, `settings/`, `onboard/`, `theme/`, `pattern/`. Drag & drop of patterns onto the board is in `ui/draganddrop/` and `ui/pattern/`.
 - `domain/` (use cases `AddAPattern`, `DeletePattern`, `GetAllPatterns`) → `data/` (`PatternRepository`, `ThemeRepository`, Room `GameOfLifeDatabase`/`PatternDao`/`Pattern` entity). Patterns are parsed from RLE (`data/utils/RleParser.kt`); the DB is seeded on creation by `DatabaseCallback` using `InitialData.kt`.
-- `App.kt` / `Screen.kt`: Navigation Compose host with two routes (Game, Settings); onboarding is a flag inside the Game route (not a nav destination), backed by the `OnboardingUtils` interface (platform implementations in `androidMain`/`desktopMain`).
+- `App.kt` / `Screens.kt`: Navigation Compose host with two routes (Game, Settings); onboarding is a flag inside the Game route (not a nav destination), backed by the `OnboardingUtils` interface (platform implementations in `androidMain`/`desktopMain`).
 - `di/Module.kt`: Koin `appModule` (`singleOf`/`factoryOf`/`viewModelOf`). New ViewModels, use cases or repositories must be registered here. `initKoin` combines it with `platformModule()`.
 
 ### Platform split
