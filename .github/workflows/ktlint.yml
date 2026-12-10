@@ -1,0 +1,30 @@
+name: ktlint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ktlint:
+    runs-on: ubuntu-latest
+    env:
+      KTLINT_VERSION: "2.0.0"
+      KTLINT_SHA256: "863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install ktlint
+        run: |
+          curl -sSLo ktlint "https://github.com/ktlint/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
+          echo "${KTLINT_SHA256}  ktlint" | sha256sum --check
+          chmod +x ktlint
+
+      - name: Run ktlint
+        run: ./ktlint --relative '**/src/**/*.kt' '*.gradle.kts' '*/*.gradle.kts'
