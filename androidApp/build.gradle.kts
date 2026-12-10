@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "kmp.project.gameoflife"
-    compileSdk = 37
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
+    }
 
     defaultConfig {
         applicationId = "kmp.project.gameoflife"
