@@ -48,6 +48,7 @@ fun GameOfLife(
 ) {
     val gameOfLifeViewModel = koinViewModel<GameOfLifeViewModel>()
     val gameUIState by gameOfLifeViewModel.mutableGameUiState.collectAsStateWithLifecycle()
+    val speed by gameOfLifeViewModel.speedState.collectAsStateWithLifecycle()
     val buttonsViewModel = koinViewModel<ButtonsViewModel>()
     val patternViewModel = koinViewModel<MovablePatternViewModel>()
 
@@ -141,8 +142,7 @@ fun GameOfLife(
         ) {
             SliderSpeed(
                 modifier = Modifier.weight(1f),
-                // Read once, not collected: the slider is the only thing that changes the speed.
-                initialSpeed = gameOfLifeViewModel.speedState.value,
+                speed = speed,
                 onPositionChange = { gameOfLifeViewModel.changeSpeedGeneration(it) },
             )
 
@@ -177,13 +177,14 @@ fun GameOfLife(
 
 @Composable
 fun SliderSpeed(
-    initialSpeed: Float,
+    speed: Float,
     modifier: Modifier = Modifier,
     onPositionChange: (Float) -> Unit,
 ) {
-    // The ViewModel owns the speed and outlives this composable, so the slider starts from it
-    // instead of a saved value of its own.
-    val sliderState = remember { SliderState(value = initialSpeed) }
+    // The ViewModel owns the speed and outlives this composable: the slider shows it
+    // instead of keeping a saved value of its own.
+    val sliderState = remember { SliderState(value = speed) }
+    LaunchedEffect(speed) { sliderState.value = speed }
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
             state = sliderState,
