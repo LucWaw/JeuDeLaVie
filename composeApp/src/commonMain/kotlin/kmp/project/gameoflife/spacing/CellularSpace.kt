@@ -35,7 +35,8 @@ class CellularSpace private constructor(
     }
 
     fun resetGrid() {
-        for (i in 0..tailleX) {
+        // On parcourt toute la grille pour remettre chaque cellule à morte
+        for (i in 0 until tailleX) {
             for (j in 0..tailleY) {
                 this[Pair(i, j)]?.isAlive = false
             }

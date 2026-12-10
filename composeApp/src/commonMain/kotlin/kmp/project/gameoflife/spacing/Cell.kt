@@ -21,7 +21,7 @@ class Cell(var isAlive: Boolean = false) {
             }
 
         }
-        isAlive = (isAlive && aliveCount == 2) || aliveCount == 3
+        isAlive = (isAlive && aliveCount == 2) || aliveCount == 4
     }
 
 }
