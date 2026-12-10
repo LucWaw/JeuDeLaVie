@@ -117,8 +117,29 @@ actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset 
         Offset.Zero
     }
 
+/** Name of the app's data folder: the desktop package name. */
+private const val APP_DATA_FOLDER = "kmp.project.gameoflife"
+
+/**
+ * Per-user folder for the app's persistent data, following each OS convention.
+ * Not the temporary folder: the OS may empty it and the data would be lost.
+ */
+private fun appDataDirectory(): File {
+    val home = System.getProperty("user.home")
+    val osName = System.getProperty("os.name").lowercase()
+    val base =
+        when {
+            osName.startsWith("mac") -> File(home, "Library/Application Support")
+            osName.startsWith("windows") -> envDirectory("APPDATA") ?: File(home, "AppData/Roaming")
+            else -> envDirectory("XDG_DATA_HOME") ?: File(home, ".local/share")
+        }
+    return File(base, APP_DATA_FOLDER).apply { mkdirs() }
+}
+
+private fun envDirectory(name: String): File? = System.getenv(name)?.takeIf { it.isNotBlank() }?.let(::File)
+
 fun getDatabaseBuilder(): RoomDatabase.Builder<GameOfLifeDatabase> {
-    val dbFile = File(System.getProperty("java.io.tmpdir"), GameOfLifeDatabase.DB_NAME)
+    val dbFile = File(appDataDirectory(), GameOfLifeDatabase.DB_NAME)
     return Room
         .databaseBuilder<GameOfLifeDatabase>(
             name = dbFile.absolutePath,
@@ -145,11 +166,7 @@ actual fun platformModule(): Module =
 
 fun createDataStore(): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
-        produceFile = {
-            // Sur Desktop, on utilise le dossier temporaire ou un dossier utilisateur
-            val directory = System.getProperty("java.io.tmpdir")
-            File(directory, DATA_STORE_FILE_NAME)
-        },
+        produceFile = { File(appDataDirectory(), DATA_STORE_FILE_NAME) },
     )
 
 class DesktopToastManager : ToastManager {
