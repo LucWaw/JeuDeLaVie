@@ -3,6 +3,7 @@ package kmp.project.gameoflife.ui.game
 import kmp.project.gameoflife.spacing.CellularSpace
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration.Companion.milliseconds
 
 suspend fun runGameLoop(
     updateCells: (Set<Pair<Int, Int>>) -> Unit,
@@ -20,6 +21,6 @@ suspend fun runGameLoop(
         updateCells(cellularSpace.getAliveCells())
         addToCounter()
 
-        delay(delayTime) // Attente en fonction de la vitesse actuelle
+        delay(delayTime.milliseconds) // Attente en fonction de la vitesse actuelle
     }
 }

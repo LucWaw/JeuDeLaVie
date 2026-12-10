@@ -275,7 +275,7 @@ fun GridDialogContent(
                 GridRadioOptions(previousGrid) { onConfirmPreviousGridPattern() },
             )
 
-        val (selectedOption, onOptionSelected) = remember { mutableStateOf(gridRadioOptions[0].name) }
+        val [selectedOption, onOptionSelected] = remember { mutableStateOf(gridRadioOptions[0].name) }
 
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             gridRadioOptions.forEach { options ->
@@ -447,7 +447,7 @@ private fun PatternThumbnail(
                 val borderSize = Size(tile - borderWidth, tile - borderWidth)
                 val border = Stroke(width = borderWidth)
                 onDrawBehind {
-                    pattern.cells.fastForEach { (row, col) ->
+                    pattern.cells.fastForEach { [row, col] ->
                         val topLeft = Offset(col * tile, row * tile)
                         drawRect(color = cellColor, topLeft = topLeft, size = cellSize)
                         drawRect(

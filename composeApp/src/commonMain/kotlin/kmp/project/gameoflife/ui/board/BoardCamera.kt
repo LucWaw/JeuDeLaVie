@@ -95,7 +95,7 @@ data class BoardCamera(
         geometry: BoardGeometry,
     ): Pair<Int, Int>? {
         if (geometry.baseTileSize <= 0f) return null
-        val (row, column) = rawCellAt(screenPoint, geometry)
+        val [row, column] = rawCellAt(screenPoint, geometry)
         return if (row in 0 until geometry.rows && column in 0 until geometry.columns) {
             Pair(row, column)
         } else {

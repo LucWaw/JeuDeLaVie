@@ -15,13 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -179,12 +177,13 @@ fun SliderSpeed(
     modifier: Modifier = Modifier,
     onPositionChange: (Float) -> Unit,
 ) {
-    var sliderPosition by remember { mutableFloatStateOf(1f) }
+    val sliderState = rememberSliderState(value = 1f)
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
-            value = sliderPosition,
+            state = sliderState,
+            // With the SliderState overload, the caller must write the new value back into the state.
             onValueChange = {
-                sliderPosition = it
+                sliderState.value = it
                 onPositionChange(it)
             },
         )
