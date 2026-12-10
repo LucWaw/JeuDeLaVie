@@ -13,13 +13,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -140,6 +141,8 @@ fun GameOfLife(
         ) {
             SliderSpeed(
                 modifier = Modifier.weight(1f),
+                // Read once, not collected: the slider is the only thing that changes the speed.
+                initialSpeed = gameOfLifeViewModel.speedState.value,
                 onPositionChange = { gameOfLifeViewModel.changeSpeedGeneration(it) },
             )
 
@@ -174,10 +177,13 @@ fun GameOfLife(
 
 @Composable
 fun SliderSpeed(
+    initialSpeed: Float,
     modifier: Modifier = Modifier,
     onPositionChange: (Float) -> Unit,
 ) {
-    val sliderState = rememberSliderState(value = 1f)
+    // The ViewModel owns the speed and outlives this composable, so the slider starts from it
+    // instead of a saved value of its own.
+    val sliderState = remember { SliderState(value = initialSpeed) }
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
             state = sliderState,
