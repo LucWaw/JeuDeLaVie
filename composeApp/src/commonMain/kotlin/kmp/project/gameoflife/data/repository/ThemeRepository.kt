@@ -68,8 +68,7 @@ class ThemeRepository(
         val prefKey = stringPreferencesKey(key)
         return dataStore.data
             .map { preferences ->
-                // Use explicit get(Key) to avoid conflict with delegate getValue or Map.get
-                preferences.get(prefKey) ?: "Error"
+                preferences[prefKey] ?: "Error"
             }.first()
     }
 }

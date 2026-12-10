@@ -134,7 +134,7 @@ internal suspend fun PointerInputScope.detectBoardGestures(
                     }
 
                     BoardGestureMode.Transforming -> {
-                        Unit
+                        // A pinch or pan ended: nothing to commit.
                     }
                 }
                 event.changes.forEach { it.consume() }

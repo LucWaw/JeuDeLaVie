@@ -123,7 +123,7 @@ fun CustomDragTarget(
                             }
                         }
                     },
-                ) { pointerOffset ->
+                ) { _ ->
                     val currentState = data()
                     if (currentState != null) {
                         LocalDragDropState.draggedPattern = currentState

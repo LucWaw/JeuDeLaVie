@@ -94,17 +94,15 @@ actual fun DragAndDropEvent.getText(): String? =
         null
     }
 
-@OptIn(ExperimentalComposeUiApi::class)
 actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset =
     try {
         // Compose DragAndDropEvent on Desktop wraps AWT events.
         // We use reflection to access the underlying AWT event location.
         val field: Field = this.javaClass.getDeclaredField("nativeEvent")
         field.isAccessible = true
-        val nativeEvent = field.get(this)
 
         val point =
-            when (nativeEvent) {
+            when (val nativeEvent = field.get(this)) {
                 is DropTargetDragEvent -> nativeEvent.location
                 is DropTargetDropEvent -> nativeEvent.location
                 else -> null
