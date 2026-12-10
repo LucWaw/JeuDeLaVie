@@ -123,6 +123,8 @@ private const val APP_DATA_FOLDER = "kmp.project.gameoflife"
 /**
  * Per-user folder for the app's persistent data, following each OS convention.
  * Not the temporary folder: the OS may empty it and the data would be lost.
+ * On Windows it is the local profile, not the roaming one: a SQLite database must
+ * not be copied between machines at every logon.
  */
 private fun appDataDirectory(): File {
     val home = System.getProperty("user.home")
@@ -130,13 +132,23 @@ private fun appDataDirectory(): File {
     val base =
         when {
             osName.startsWith("mac") -> File(home, "Library/Application Support")
-            osName.startsWith("windows") -> envDirectory("APPDATA") ?: File(home, "AppData/Roaming")
+            osName.startsWith("windows") -> envDirectory("LOCALAPPDATA") ?: File(home, "AppData/Local")
             else -> envDirectory("XDG_DATA_HOME") ?: File(home, ".local/share")
         }
-    return File(base, APP_DATA_FOLDER).apply { mkdirs() }
+    val directory = File(base, APP_DATA_FOLDER)
+    check(directory.isDirectory || directory.mkdirs()) {
+        "Cannot create the app data folder: ${directory.absolutePath}"
+    }
+    return directory
 }
 
-private fun envDirectory(name: String): File? = System.getenv(name)?.takeIf { it.isNotBlank() }?.let(::File)
+/** The folder named by an environment variable, if it is set to an absolute path (as XDG requires). */
+private fun envDirectory(name: String): File? =
+    System
+        .getenv(name)
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::File)
+        ?.takeIf { it.isAbsolute }
 
 fun getDatabaseBuilder(): RoomDatabase.Builder<GameOfLifeDatabase> {
     val dbFile = File(appDataDirectory(), GameOfLifeDatabase.DB_NAME)
