@@ -47,7 +47,7 @@ class MovablePatternViewModel(
     fun rotatePattern(id: Long) {
         val currentPattern = getPatternById(id) ?: return
         val newCells =
-            currentPattern.cells.map { (y, x) ->
+            currentPattern.cells.map { [y, x] ->
                 Pair(x, currentPattern.gridSize - 1 - y)
             }
         rotatedPatterns.update { it + (id to currentPattern.copy(cells = newCells)) }
@@ -74,7 +74,7 @@ class MovablePatternViewModel(
 
         // Normalisation (décalage vers 0,0)
         val normalizedCells =
-            cells.map { (x, y) ->
+            cells.map { [x, y] ->
                 Pair(x - minX, y - minY)
             }
 

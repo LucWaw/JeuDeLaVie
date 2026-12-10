@@ -16,7 +16,6 @@ import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -97,7 +96,7 @@ fun CustomDragTarget(
                             // Living cells first, then the grid lines on top. Only the living
                             // cells are visited, so a large pattern stays cheap to draw.
                             val rectSize = Size(drawTileSide, drawTileSide)
-                            currentState.cells.fastForEach { (row, col) ->
+                            currentState.cells.fastForEach { [row, col] ->
                                 drawRect(
                                     color = colorOfColoredCells,
                                     topLeft = Offset(startX + col * drawTileSide, startY + row * drawTileSide),
@@ -124,7 +123,7 @@ fun CustomDragTarget(
                             }
                         }
                     },
-                ) { pointerOffset ->
+                ) { _ ->
                     val currentState = data()
                     if (currentState != null) {
                         LocalDragDropState.draggedPattern = currentState

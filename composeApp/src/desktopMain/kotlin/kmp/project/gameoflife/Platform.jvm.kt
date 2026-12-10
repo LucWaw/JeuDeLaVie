@@ -94,17 +94,18 @@ actual fun DragAndDropEvent.getText(): String? =
         null
     }
 
-@OptIn(ExperimentalComposeUiApi::class)
+// Desktop has no system back gesture.
+actual fun Modifier.excludeSystemBackGesture(): Modifier = this
+
 actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset =
     try {
         // Compose DragAndDropEvent on Desktop wraps AWT events.
         // We use reflection to access the underlying AWT event location.
         val field: Field = this.javaClass.getDeclaredField("nativeEvent")
         field.isAccessible = true
-        val nativeEvent = field.get(this)
 
         val point =
-            when (nativeEvent) {
+            when (val nativeEvent = field.get(this)) {
                 is DropTargetDragEvent -> nativeEvent.location
                 is DropTargetDropEvent -> nativeEvent.location
                 else -> null
@@ -119,8 +120,41 @@ actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset 
         Offset.Zero
     }
 
+/** Name of the app's data folder: the desktop package name. */
+private const val APP_DATA_FOLDER = "kmp.project.gameoflife"
+
+/**
+ * Per-user folder for the app's persistent data, following each OS convention.
+ * Not the temporary folder: the OS may empty it and the data would be lost.
+ * On Windows it is the local profile, not the roaming one: a SQLite database must
+ * not be copied between machines at every logon.
+ */
+private fun appDataDirectory(): File {
+    val home = System.getProperty("user.home")
+    val osName = System.getProperty("os.name").lowercase()
+    val base =
+        when {
+            osName.startsWith("mac") -> File(home, "Library/Application Support")
+            osName.startsWith("windows") -> envDirectory("LOCALAPPDATA") ?: File(home, "AppData/Local")
+            else -> envDirectory("XDG_DATA_HOME") ?: File(home, ".local/share")
+        }
+    val directory = File(base, APP_DATA_FOLDER)
+    check(directory.isDirectory || directory.mkdirs()) {
+        "Cannot create the app data folder: ${directory.absolutePath}"
+    }
+    return directory
+}
+
+/** The folder named by an environment variable, if it is set to an absolute path (as XDG requires). */
+private fun envDirectory(name: String): File? =
+    System
+        .getenv(name)
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::File)
+        ?.takeIf { it.isAbsolute }
+
 fun getDatabaseBuilder(): RoomDatabase.Builder<GameOfLifeDatabase> {
-    val dbFile = File(System.getProperty("java.io.tmpdir"), GameOfLifeDatabase.DB_NAME)
+    val dbFile = File(appDataDirectory(), GameOfLifeDatabase.DB_NAME)
     return Room
         .databaseBuilder<GameOfLifeDatabase>(
             name = dbFile.absolutePath,
@@ -147,11 +181,7 @@ actual fun platformModule(): Module =
 
 fun createDataStore(): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
-        produceFile = {
-            // Sur Desktop, on utilise le dossier temporaire ou un dossier utilisateur
-            val directory = System.getProperty("java.io.tmpdir")
-            File(directory, DATA_STORE_FILE_NAME)
-        },
+        produceFile = { File(appDataDirectory(), DATA_STORE_FILE_NAME) },
     )
 
 class DesktopToastManager : ToastManager {

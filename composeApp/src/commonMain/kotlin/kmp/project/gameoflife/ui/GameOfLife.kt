@@ -13,15 +13,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gameoflife.composeapp.generated.resources.Res
 import gameoflife.composeapp.generated.resources.info_24px
 import gameoflife.composeapp.generated.resources.settings_24px
+import kmp.project.gameoflife.excludeSystemBackGesture
 import kmp.project.gameoflife.ui.board.Board
 import kmp.project.gameoflife.ui.game.Buttons
 import kmp.project.gameoflife.ui.game.ButtonsViewModel
@@ -49,6 +49,7 @@ fun GameOfLife(
 ) {
     val gameOfLifeViewModel = koinViewModel<GameOfLifeViewModel>()
     val gameUIState by gameOfLifeViewModel.mutableGameUiState.collectAsStateWithLifecycle()
+    val speed by gameOfLifeViewModel.speedState.collectAsStateWithLifecycle()
     val buttonsViewModel = koinViewModel<ButtonsViewModel>()
     val patternViewModel = koinViewModel<MovablePatternViewModel>()
 
@@ -142,6 +143,7 @@ fun GameOfLife(
         ) {
             SliderSpeed(
                 modifier = Modifier.weight(1f),
+                speed = speed,
                 onPositionChange = { gameOfLifeViewModel.changeSpeedGeneration(it) },
             )
 
@@ -176,15 +178,23 @@ fun GameOfLife(
 
 @Composable
 fun SliderSpeed(
+    speed: Float,
     modifier: Modifier = Modifier,
     onPositionChange: (Float) -> Unit,
 ) {
-    var sliderPosition by remember { mutableFloatStateOf(1f) }
+    // The ViewModel owns the speed and outlives this composable: the slider shows it
+    // instead of keeping a saved value of its own.
+    val sliderState = remember { SliderState(value = speed) }
+    LaunchedEffect(speed) { sliderState.value = speed }
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
-            value = sliderPosition,
+            state = sliderState,
+            // The slider starts near the left edge, where a drag would otherwise trigger the
+            // Android back gesture and leave the app.
+            modifier = Modifier.excludeSystemBackGesture(),
+            // With the SliderState overload, the caller must write the new value back into the state.
             onValueChange = {
-                sliderPosition = it
+                sliderState.value = it
                 onPositionChange(it)
             },
         )

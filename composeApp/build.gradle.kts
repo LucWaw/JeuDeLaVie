@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    kotlin("plugin.serialization") version "2.5.0"
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.ksp)
@@ -23,13 +23,13 @@ kotlin {
         minSdk = 26
         namespace = "kmp.project.gameoflife"
         androidResources.enable = true
+        // Also runs the commonTest tests as Android host (JVM) tests.
+        withHostTest {}
     }
 
     jvm("desktop")
 
     sourceSets {
-        val desktopMain by getting
-
         androidMain.dependencies {
             implementation(libs.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
@@ -62,14 +62,16 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
-            implementation(libs.kotlinx.coroutines.swing)
-        }
-        val desktopTest by getting {
+        // Compose now ships the desktop natives for every OS through its regular
+        // artifacts, so compose.desktop.currentOs is no longer needed.
+        named("desktopMain") {
             dependencies {
-                implementation(compose.desktop.uiTestJUnit4)
-                implementation(compose.desktop.currentOs)
+                implementation(libs.kotlinx.coroutines.swing)
+            }
+        }
+        named("desktopTest") {
+            dependencies {
+                implementation(libs.ui.test.junit4)
             }
         }
     }

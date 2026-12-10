@@ -136,7 +136,7 @@ fun Board(
                 onDropPattern = { pattern, dropOffset ->
                     // Only drops on the grid itself place a pattern.
                     if (currentCamera.cellAt(dropOffset, geometry) == null) return@CustomDropTarget false
-                    val (rawDropRow, rawDropCol) = currentCamera.rawCellAt(dropOffset, geometry)
+                    val [rawDropRow, rawDropCol] = currentCamera.rawCellAt(dropOffset, geometry)
 
                     val rowOffset = pattern.gridSize - 1
                     val colOffset = pattern.gridSize - 1
@@ -285,7 +285,7 @@ fun Board(
                     // grid draws fewer cells instead of drawing everything bigger.
                     val visible = visibleCamera.visibleCells(geometry)
 
-                    gameUIState.colored.forEach { (row, col) ->
+                    gameUIState.colored.forEach { [row, col] ->
                         if (row in visible.rows && col in visible.columns) {
                             drawCell(row, col, colorPrimary)
                         }

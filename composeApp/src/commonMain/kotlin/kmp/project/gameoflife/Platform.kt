@@ -35,6 +35,13 @@ expect fun DragAndDropEvent.getText(): String?
 // Added to support single board drop target
 expect fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset
 
+/**
+ * Keeps the system back gesture from starting on this element, so a horizontal drag
+ * near the screen edge reaches it instead of leaving the app. Does nothing where the
+ * platform has no such gesture.
+ */
+expect fun Modifier.excludeSystemBackGesture(): Modifier
+
 @Composable
 expect fun platformColors(useDarkTheme: Boolean): ColorScheme
 
