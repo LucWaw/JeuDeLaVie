@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +68,8 @@ class AndroidPlatform : Platform {
     override val name: String = "Android $SDK_INT"
     override val isDynamicColorSupported: Boolean = IS_DYNAMIC_COLOR_SUPPORTED
 }
+
+actual fun Modifier.excludeSystemBackGesture(): Modifier = systemGestureExclusion()
 
 actual fun getPlatform(): Platform = AndroidPlatform()
 

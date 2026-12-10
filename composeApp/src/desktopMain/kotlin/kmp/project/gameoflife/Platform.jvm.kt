@@ -94,6 +94,9 @@ actual fun DragAndDropEvent.getText(): String? =
         null
     }
 
+// Desktop has no system back gesture.
+actual fun Modifier.excludeSystemBackGesture(): Modifier = this
+
 actual fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset =
     try {
         // Compose DragAndDropEvent on Desktop wraps AWT events.

@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gameoflife.composeapp.generated.resources.Res
 import gameoflife.composeapp.generated.resources.info_24px
 import gameoflife.composeapp.generated.resources.settings_24px
+import kmp.project.gameoflife.excludeSystemBackGesture
 import kmp.project.gameoflife.ui.board.Board
 import kmp.project.gameoflife.ui.game.Buttons
 import kmp.project.gameoflife.ui.game.ButtonsViewModel
@@ -188,6 +189,9 @@ fun SliderSpeed(
     Column(modifier = modifier.padding(horizontal = 8.dp)) {
         Slider(
             state = sliderState,
+            // The slider starts near the left edge, where a drag would otherwise trigger the
+            // Android back gesture and leave the app.
+            modifier = Modifier.excludeSystemBackGesture(),
             // With the SliderState overload, the caller must write the new value back into the state.
             onValueChange = {
                 sliderState.value = it
