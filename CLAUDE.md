@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Conway's Game of Life as a Kotlin Multiplatform / Compose Multiplatform app (Android + Desktop JVM). Published on Google Play as `kmp.project.gameoflife`. UI strings and code comments are largely in French; resources exist in `values` and `values-fr`.
+Conway's Game of Life as a Kotlin Multiplatform / Compose Multiplatform app (Android + Desktop JVM). Published on Google Play as `kmp.project.gameoflife`. Existing code comments are largely in French; user-facing strings live in resources (`values` in English, `values-fr` in French).
 
 ## Commands
 
@@ -44,6 +44,8 @@ Dependencies are in `gradle/libs.versions.toml`. Stack: Compose Multiplatform + 
 ## Contributing
 
 `CONTRIBUTING.md`: work on a feature branch (never directly on `main`), descriptive commit messages, PRs target `main`.
+
+Language: write all new code, identifiers, code comments, commit messages and PR descriptions in English, even next to existing French comments. Do not translate existing French comments unless asked. User-facing text goes in string resources, in both `values` and `values-fr`.
 
 ## Room schema
 
