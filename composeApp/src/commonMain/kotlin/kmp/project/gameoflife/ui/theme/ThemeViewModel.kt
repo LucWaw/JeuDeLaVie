@@ -24,11 +24,11 @@ class ThemeViewModel(
             initialValue = 20,
         )
 
-    private var _gridColumns: kotlinx.coroutines.flow.StateFlow<Int>? = null
+    private var gridColumnsCache: kotlinx.coroutines.flow.StateFlow<Int>? = null
 
     fun gridColumns(isTablet: Boolean): kotlinx.coroutines.flow.StateFlow<Int> {
-        if (_gridColumns == null) {
-            _gridColumns =
+        if (gridColumnsCache == null) {
+            gridColumnsCache =
                 repository.getGridColumns(isTablet).stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(5000),
@@ -45,7 +45,7 @@ class ThemeViewModel(
                         },
                 )
         }
-        return _gridColumns!!
+        return gridColumnsCache!!
     }
 
     fun updateGridRows(rows: Int) {

@@ -79,8 +79,18 @@ fun Buttons(
             modifier = Modifier.weight(1f).padding(4.dp),
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = if (isEditingMode) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = if (isEditingMode) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    containerColor =
+                        if (isEditingMode) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                    contentColor =
+                        if (isEditingMode) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 ),
         ) {
             Icon(

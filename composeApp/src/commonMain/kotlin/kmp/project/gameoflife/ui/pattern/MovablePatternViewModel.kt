@@ -23,12 +23,12 @@ class MovablePatternViewModel(
     private val deletePattern: DeletePattern,
 ) : ViewModel() {
     // Stocke les patterns modifiés (rotation) uniquement en mémoire
-    private val _rotatedPatterns = MutableStateFlow<Map<Long, PatternMovable>>(emptyMap())
+    private val rotatedPatterns = MutableStateFlow<Map<Long, PatternMovable>>(emptyMap())
 
     // Combine les patterns de Room avec les rotations en mémoire
     val patterns: StateFlow<List<PatternMovable>> =
         getAllPatterns()
-            .combine(_rotatedPatterns) { roomPatterns, rotatedMap ->
+            .combine(rotatedPatterns) { roomPatterns, rotatedMap ->
                 roomPatterns.map { roomPattern ->
                     rotatedMap[roomPattern.id] ?: roomPattern
                 }
@@ -50,7 +50,7 @@ class MovablePatternViewModel(
             currentPattern.cells.map { (y, x) ->
                 Pair(x, currentPattern.gridSize - 1 - y)
             }
-        _rotatedPatterns.update { it + (id to currentPattern.copy(cells = newCells)) }
+        rotatedPatterns.update { it + (id to currentPattern.copy(cells = newCells)) }
     }
 
     /**
@@ -106,7 +106,7 @@ class MovablePatternViewModel(
     fun deletePatterns(ids: List<Long>) {
         viewModelScope.launch {
             // Nettoyage de la mémoire
-            _rotatedPatterns.update { it - ids.toSet() }
+            rotatedPatterns.update { it - ids.toSet() }
 
             deletePattern.invoke(ids)
         }

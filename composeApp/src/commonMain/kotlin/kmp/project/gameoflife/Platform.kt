@@ -40,4 +40,4 @@ expect fun platformColors(useDarkTheme: Boolean): ColorScheme
 
 expect fun platformModule(): Module
 
-internal const val dataStoreFileName = "gameoflife-preferences.preferences_pb"
+internal const val DATA_STORE_FILE_NAME = "gameoflife-preferences.preferences_pb"

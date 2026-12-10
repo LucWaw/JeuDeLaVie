@@ -150,7 +150,7 @@ fun createDataStore(): DataStore<Preferences> =
         produceFile = {
             // Sur Desktop, on utilise le dossier temporaire ou un dossier utilisateur
             val directory = System.getProperty("java.io.tmpdir")
-            File(directory, dataStoreFileName)
+            File(directory, DATA_STORE_FILE_NAME)
         },
     )
 
