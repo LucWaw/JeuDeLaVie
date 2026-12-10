@@ -74,6 +74,7 @@ refactor: simplify cell update logic
 - Refactoring for better readability
 - Adding tests
 - Improving documentation
+  
 If you want to propose a major change(like options, navigation or base logic change), open an Issue first to discuss it.
 
 ## 📜 Code of Conduct
