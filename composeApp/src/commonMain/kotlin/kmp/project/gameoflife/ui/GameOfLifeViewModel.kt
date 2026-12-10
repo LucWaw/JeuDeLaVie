@@ -25,8 +25,8 @@ class GameOfLifeViewModel : ViewModel() {
     private val _boardCamera = MutableStateFlow(BoardCamera())
     val boardCamera: StateFlow<BoardCamera> = _boardCamera.asStateFlow()
 
-    private val _speedGeneration = MutableStateFlow(1f)
-    val speedState: StateFlow<Float> = _speedGeneration.asStateFlow()
+    private val _speedState = MutableStateFlow(1f)
+    val speedState: StateFlow<Float> = _speedState.asStateFlow()
 
     fun initCellularSpace(
         gridRow: Int,
@@ -116,7 +116,7 @@ class GameOfLifeViewModel : ViewModel() {
     }
 
     fun changeSpeedGeneration(speed: Float) {
-        _speedGeneration.update {
+        _speedState.update {
             speed
         }
     }

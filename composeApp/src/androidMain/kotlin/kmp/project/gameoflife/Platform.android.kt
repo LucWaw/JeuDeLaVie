@@ -290,5 +290,5 @@ actual fun platformModule() =
 
 fun createDataStore(context: Context): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(dataStoreFileName) },
+        produceFile = { context.preferencesDataStoreFile(DATA_STORE_FILE_NAME) },
     )
