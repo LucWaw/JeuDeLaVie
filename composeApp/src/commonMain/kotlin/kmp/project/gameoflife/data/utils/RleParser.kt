@@ -4,16 +4,15 @@ package kmp.project.gameoflife.data.utils
  * Utility class to parse RLE (Run-Length Encoded) format for Game of Life.
  */
 object RleParser {
-
     /**
      * Extracts name from RLE metadata (#N)
      */
-    fun getName(rle: String): String? {
-        return rle.lines()
+    fun getName(rle: String): String? =
+        rle
+            .lines()
             .firstOrNull { it.startsWith("#N") }
             ?.removePrefix("#N")
             ?.trim()
-    }
 
     /**
      * Extracts max dimension (gridSize) from RLE header (x=..., y=...)
@@ -39,14 +38,19 @@ object RleParser {
         var number = ""
 
         // Remove header (x=..., y=..., rule=...) and comments
-        val cleanRle = rle.lines()
-            .filter { !it.startsWith("#") && !it.startsWith("x") }
-            .joinToString("")
-            .replace("\\s".toRegex(), "")
+        val cleanRle =
+            rle
+                .lines()
+                .filter { !it.startsWith("#") && !it.startsWith("x") }
+                .joinToString("")
+                .replace("\\s".toRegex(), "")
 
         for (char in cleanRle) {
             when {
-                char.isDigit() -> number += char
+                char.isDigit() -> {
+                    number += char
+                }
+
                 char == 'o' -> {
                     val count = if (number.isEmpty()) 1 else number.toInt()
                     repeat(count) {
@@ -55,18 +59,23 @@ object RleParser {
                     }
                     number = ""
                 }
+
                 char == 'b' -> {
                     val count = if (number.isEmpty()) 1 else number.toInt()
                     x += count
                     number = ""
                 }
+
                 char == '$' -> {
                     val count = if (number.isEmpty()) 1 else number.toInt()
                     y += count
                     x = 0
                     number = ""
                 }
-                char == '!' -> break
+
+                char == '!' -> {
+                    break
+                }
             }
         }
         return result
@@ -75,22 +84,25 @@ object RleParser {
     /**
      * Encodes a list of cell coordinates into an RLE string.
      */
-    fun encode(cells: List<Pair<Int, Int>>, name: String = "Unknown"): String {
+    fun encode(
+        cells: List<Pair<Int, Int>>,
+        name: String = "Unknown",
+    ): String {
         if (cells.isEmpty()) return "#N $name\n!"
-        
+
         val minX = cells.minOf { it.first }
         val minY = cells.minOf { it.second }
         val maxX = cells.maxOf { it.first }
         val maxY = cells.maxOf { it.second }
-        
+
         val normalizedCells = cells.map { it.first - minX to it.second - minY }.toSet()
         val width = maxX - minX + 1
         val height = maxY - minY + 1
-        
+
         val sb = StringBuilder()
         sb.append("#N $name\n")
         sb.append("x = $width, y = $height, rule = B3/S23\n")
-        
+
         for (y in 0 until height) {
             var x = 0
             while (x < width) {

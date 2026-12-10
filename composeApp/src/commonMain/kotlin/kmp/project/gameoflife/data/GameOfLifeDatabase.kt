@@ -6,17 +6,15 @@ import androidx.room.RoomDatabase
 import kmp.project.gameoflife.data.dao.PatternDao
 import kmp.project.gameoflife.data.entity.Pattern
 
-
 @Database(
     entities = [
         Pattern::class,
     ],
     version = 1,
-    exportSchema = true
+    exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class GameOfLifeDatabase : RoomDatabase() {
-
     abstract fun patternDao(): PatternDao
 
     companion object {

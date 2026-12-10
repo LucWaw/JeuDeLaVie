@@ -18,10 +18,18 @@ interface Platform {
 expect fun getPlatform(): Platform
 
 @Composable
-expect fun GifImage(ressources: DrawableResource, modifier: Modifier = Modifier)
+expect fun GifImage(
+    ressources: DrawableResource,
+    modifier: Modifier = Modifier,
+)
 
-expect fun buildTextTransferData(text: String,dragOffset: Offset = Offset.Zero): DragAndDropTransferData
+expect fun buildTextTransferData(
+    text: String,
+    dragOffset: Offset = Offset.Zero,
+): DragAndDropTransferData
+
 expect fun DragAndDropEvent.hasText(): Boolean
+
 expect fun DragAndDropEvent.getText(): String?
 
 // Added to support single board drop target
@@ -29,7 +37,6 @@ expect fun DragAndDropEvent.getPositionIn(container: LayoutCoordinates): Offset
 
 @Composable
 expect fun platformColors(useDarkTheme: Boolean): ColorScheme
-
 
 expect fun platformModule(): Module
 

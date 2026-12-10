@@ -1,6 +1,5 @@
 package kmp.project.gameoflife.ui.onboard
 
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -31,48 +30,54 @@ fun PageIndicatorView(
     modifier: Modifier = Modifier,
 ) {
     val color: Color by animateColorAsState(
-        targetValue = if (isSelected) {
-            selectedColor
-        } else {
-            defaultColor
-        },
-        animationSpec = tween(
-            durationMillis = animationDurationInMillis,
-        )
+        targetValue =
+            if (isSelected) {
+                selectedColor
+            } else {
+                defaultColor
+            },
+        animationSpec =
+            tween(
+                durationMillis = animationDurationInMillis,
+            ),
     )
     val width: Dp by animateDpAsState(
-        targetValue = if (isSelected) {
-            selectedLength
-        } else {
-            defaultRadius
-        },
-        animationSpec = tween(
-            durationMillis = animationDurationInMillis,
-        )
+        targetValue =
+            if (isSelected) {
+                selectedLength
+            } else {
+                defaultRadius
+            },
+        animationSpec =
+            tween(
+                durationMillis = animationDurationInMillis,
+            ),
     )
 
     Canvas(
-        modifier = modifier
-            .size(
-                width = width,
-                height = defaultRadius,
-            ),
+        modifier =
+            modifier
+                .size(
+                    width = width,
+                    height = defaultRadius,
+                ),
     ) {
         drawRoundRect(
             color = color,
             topLeft = Offset.Zero,
-            size = Size(
-                width = width.toPx(),
-                height = defaultRadius.toPx(),
-            ),
-            cornerRadius = CornerRadius(
-                x = defaultRadius.toPx(),
-                y = defaultRadius.toPx(),
-            ),
+            size =
+                Size(
+                    width = width.toPx(),
+                    height = defaultRadius.toPx(),
+                ),
+            cornerRadius =
+                CornerRadius(
+                    x = defaultRadius.toPx(),
+                    y = defaultRadius.toPx(),
+                ),
         )
     }
 }
-
 
 @Composable
 fun PageIndicator(
@@ -90,7 +95,7 @@ fun PageIndicator(
         horizontalArrangement = Arrangement.spacedBy(space, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(space),
         modifier = modifier,
-        maxItemsInEachRow = 4
+        maxItemsInEachRow = 4,
     ) {
         for (i in 0 until numberOfPages) {
             val isSelected = i == selectedPage

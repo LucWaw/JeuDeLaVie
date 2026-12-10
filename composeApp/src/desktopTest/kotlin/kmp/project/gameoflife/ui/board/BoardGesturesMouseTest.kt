@@ -21,7 +21,6 @@ import kotlin.test.assertTrue
 /** Mouse gestures on the board (desktop). */
 @OptIn(ExperimentalTestApi::class)
 class BoardGesturesMouseTest {
-
     private val events = mutableListOf<String>()
     private val pans = mutableListOf<Offset>()
 
@@ -40,7 +39,7 @@ class BoardGesturesMouseTest {
                             onTransformStart = { events += "transformStart" },
                             onTransform = { _, pan, _ -> pans += pan },
                         )
-                    }
+                    },
             )
         }
         onNodeWithTag("board").performMouseInput(input)
@@ -48,41 +47,44 @@ class BoardGesturesMouseTest {
     }
 
     @Test
-    fun middleButtonDrag_pans_withoutDrawing() = runComposeUiTest {
-        board {
-            moveTo(Offset(100f, 100f))
-            press(MouseButton.Tertiary)
-            moveBy(Offset(30f, 0f))
-            moveBy(Offset(30f, 0f))
-            release(MouseButton.Tertiary)
-        }
+    fun middleButtonDrag_pans_withoutDrawing() =
+        runComposeUiTest {
+            board {
+                moveTo(Offset(100f, 100f))
+                press(MouseButton.Tertiary)
+                moveBy(Offset(30f, 0f))
+                moveBy(Offset(30f, 0f))
+                release(MouseButton.Tertiary)
+            }
 
-        assertEquals(listOf("transformStart"), events)
-        assertEquals(Offset(60f, 0f), pans.fold(Offset.Zero) { sum, pan -> sum + pan })
-    }
+            assertEquals(listOf("transformStart"), events)
+            assertEquals(Offset(60f, 0f), pans.fold(Offset.Zero) { sum, pan -> sum + pan })
+        }
 
     @Test
-    fun leftClick_stillTaps() = runComposeUiTest {
-        board {
-            moveTo(Offset(100f, 100f))
-            press(MouseButton.Primary)
-            release(MouseButton.Primary)
-        }
+    fun leftClick_stillTaps() =
+        runComposeUiTest {
+            board {
+                moveTo(Offset(100f, 100f))
+                press(MouseButton.Primary)
+                release(MouseButton.Primary)
+            }
 
-        assertEquals(listOf("tap"), events)
-        assertTrue(pans.isEmpty())
-    }
+            assertEquals(listOf("tap"), events)
+            assertTrue(pans.isEmpty())
+        }
 
     @Test
-    fun rightClick_doesNothing() = runComposeUiTest {
-        board {
-            moveTo(Offset(100f, 100f))
-            press(MouseButton.Secondary)
-            moveBy(Offset(30f, 0f))
-            release(MouseButton.Secondary)
-        }
+    fun rightClick_doesNothing() =
+        runComposeUiTest {
+            board {
+                moveTo(Offset(100f, 100f))
+                press(MouseButton.Secondary)
+                moveBy(Offset(30f, 0f))
+                release(MouseButton.Secondary)
+            }
 
-        assertTrue(events.isEmpty(), "events were $events")
-        assertTrue(pans.isEmpty())
-    }
+            assertTrue(events.isEmpty(), "events were $events")
+            assertTrue(pans.isEmpty())
+        }
 }

@@ -1,6 +1,5 @@
 package kmp.project.gameoflife.ui.game
 
-
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,14 +40,13 @@ fun Buttons(
     onToggleEditingMode: () -> Unit,
     onTogglePause: () -> Unit,
     modifier: Modifier = Modifier,
-    onDeleteSelectedPatterns: () -> Unit = {}
+    onDeleteSelectedPatterns: () -> Unit = {},
 ) {
-
     var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     if (showDeleteConfirmation) {
         AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },//Never read but useful for remember
+            onDismissRequest = { showDeleteConfirmation = false }, // Never read but useful for remember
             title = { Text(text = stringResource(Res.string.delete_selected_patterns_title)) },
             text = { Text(text = stringResource(Res.string.delete_selected_patterns_confirmation)) },
             confirmButton = {
@@ -56,20 +54,20 @@ fun Buttons(
                     onClick = {
                         onDeleteSelectedPatterns()
                         onToggleEditingMode()
-                        showDeleteConfirmation = false//Never read but useful for remember
+                        showDeleteConfirmation = false // Never read but useful for remember
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
                     Text(text = stringResource(Res.string.yes))
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = { showDeleteConfirmation = false }//Never read but useful for remember
+                    onClick = { showDeleteConfirmation = false }, // Never read but useful for remember
                 ) {
                     Text(text = stringResource(Res.string.no))
                 }
-            }
+            },
         )
     }
 
@@ -79,46 +77,49 @@ fun Buttons(
                 onToggleEditingMode()
             },
             modifier = Modifier.weight(1f).padding(4.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = if (isEditingMode) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (isEditingMode) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            colors =
+                ButtonDefaults.filledTonalButtonColors(
+                    containerColor = if (isEditingMode) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (isEditingMode) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
         ) {
             Icon(
                 painter = painterResource(Res.drawable.edit_24px),
-                contentDescription = "Edit mode"
+                contentDescription = "Edit mode",
             )
         }
 
         if (isEditingMode) {
             Button(
                 onClick = {
-                    showDeleteConfirmation = true//Never read but useful for remember
+                    showDeleteConfirmation = true // Never read but useful for remember
                 },
                 modifier = Modifier.weight(1f).padding(4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                )
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.delete_forever_24px),
-                    contentDescription = "Delete selected"
+                    contentDescription = "Delete selected",
                 )
             }
         } else {
-            if(aliveCells.isNotEmpty()){
+            if (aliveCells.isNotEmpty()) {
                 FilledTonalButton(
                     onClick = onResetGrid,
                     modifier = Modifier.weight(1f).padding(4.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
+                    colors =
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.delete_24px),
-                        contentDescription = "Delete All"
+                        contentDescription = "Delete All",
                     )
                 }
             }
@@ -128,15 +129,18 @@ fun Buttons(
                     onTogglePause()
                 },
                 modifier = Modifier.weight(1f).padding(4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
-                )
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = if (isRunning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    ),
             ) {
-                val painter = if (isRunning) 
-                    painterResource(Res.drawable.baseline_pause_24) 
-                else 
-                    painterResource(Res.drawable.play_arrow_24px)
-                
+                val painter =
+                    if (isRunning) {
+                        painterResource(Res.drawable.baseline_pause_24)
+                    } else {
+                        painterResource(Res.drawable.play_arrow_24px)
+                    }
+
                 Icon(painter, contentDescription = if (isRunning) "pause" else "Play")
             }
         }

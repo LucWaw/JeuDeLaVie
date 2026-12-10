@@ -4,7 +4,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 
-
 class ButtonsViewModel : ViewModel() {
     private val _isRunning = mutableStateOf(false)
     val isRunning: Boolean
@@ -15,7 +14,6 @@ class ButtonsViewModel : ViewModel() {
         get() = _isEditingMode.value
 
     val selectedPatternIds = mutableStateListOf<Long>()
-
 
     fun togglePause() {
         _isRunning.value = !_isRunning.value

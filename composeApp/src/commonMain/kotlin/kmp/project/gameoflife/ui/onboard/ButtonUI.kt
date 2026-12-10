@@ -1,6 +1,5 @@
 package kmp.project.gameoflife.ui.onboard
 
-
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -20,16 +19,21 @@ fun ButtonUi(
     backgroundColor: Color = MaterialTheme.colorScheme.primary,
     textColor: Color = MaterialTheme.colorScheme.onPrimary,
     fontSize: Int = 14,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-
     Button(
-        onClick = onClick, modifier = modifier.height(50.dp), colors = ButtonDefaults.buttonColors(
-            containerColor = backgroundColor, contentColor = textColor
-        ), shape = RoundedCornerShape(10.dp)
+        onClick = onClick,
+        modifier = modifier.height(50.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = backgroundColor,
+                contentColor = textColor,
+            ),
+        shape = RoundedCornerShape(10.dp),
     ) {
         Text(
-            text = text, fontSize = fontSize.sp
+            text = text,
+            fontSize = fontSize.sp,
         )
     }
 }

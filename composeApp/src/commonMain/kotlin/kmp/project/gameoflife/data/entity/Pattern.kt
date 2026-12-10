@@ -8,5 +8,5 @@ import kmp.project.gameoflife.domain.modele.PatternType
 data class Pattern(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val rle: String,
-    val type: PatternType = PatternType.CUSTOM
+    val type: PatternType = PatternType.CUSTOM,
 )

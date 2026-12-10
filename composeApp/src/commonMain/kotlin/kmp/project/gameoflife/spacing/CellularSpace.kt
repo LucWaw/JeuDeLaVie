@@ -3,9 +3,8 @@ package kmp.project.gameoflife.spacing
 class CellularSpace private constructor(
     val rows: Int,
     val columns: Int,
-    espace: MutableMap<Pair<Int, Int>, Cell>
+    espace: MutableMap<Pair<Int, Int>, Cell>,
 ) : MutableMap<Pair<Int, Int>, Cell> by espace {
-
     /**
      * La taille de l'espace ne doit pas dépendre de 0 comme indice
      * Exemple tailleX = 5 et tailleY = 5.
@@ -14,7 +13,7 @@ class CellularSpace private constructor(
     constructor(rows: Int, columns: Int) : this(
         rows,
         columns,
-        mutableMapOf()
+        mutableMapOf(),
     )
 
     private val tailleX = rows - 1
@@ -98,7 +97,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0)], // Boucle à gauche
                         initialCellularSpace[Pair(0, y - 1)], // Boucle en haut à gauche
                         initialCellularSpace[Pair(0, y)], // Boucle à gauche
-                        initialCellularSpace[Pair(0, 0)] // Boucle en haut à gauche
+                        initialCellularSpace[Pair(0, 0)], // Boucle en haut à gauche
                     )
                 } else if (x == 0 && y == 0) {
                     // Coin en haut à gauche
@@ -110,7 +109,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0 + 1)], // En bas
                         initialCellularSpace[Pair(0 + 1, tailleY)], // En bas à droite
                         initialCellularSpace[Pair(0 + 1, y)], // À droite
-                        initialCellularSpace[Pair(0 + 1, 0 + 1)] // En bas à droite
+                        initialCellularSpace[Pair(0 + 1, 0 + 1)], // En bas à droite
                     )
                 } else if (x == tailleX && y == 0) {
                     // Coin en haut à droite
@@ -122,7 +121,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0 + 1)], // En bas
                         initialCellularSpace[Pair(0, tailleY)], // Boucle en bas à gauche
                         initialCellularSpace[Pair(0, y)], // Boucle à gauche
-                        initialCellularSpace[Pair(0, 0 + 1)] // Boucle en bas à gauche
+                        initialCellularSpace[Pair(0, 0 + 1)], // Boucle en bas à gauche
                     )
                 } else if (x == 0 && y == tailleY) {
                     // Coin en bas à gauche
@@ -134,7 +133,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0)], // Boucle en haut
                         initialCellularSpace[Pair(0 + 1, y - 1)], // En haut à droite
                         initialCellularSpace[Pair(0 + 1, y)], // À droite
-                        initialCellularSpace[Pair(0 + 1, 0)] // Boucle en haut à droite
+                        initialCellularSpace[Pair(0 + 1, 0)], // Boucle en haut à droite
                     )
                 } else if (x == 0) {
                     // Bord gauche
@@ -146,7 +145,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, y + 1)], // En bas
                         initialCellularSpace[Pair(0 + 1, y - 1)], // En haut à droite
                         initialCellularSpace[Pair(0 + 1, y)], // À droite
-                        initialCellularSpace[Pair(0 + 1, y + 1)] // En bas à droite
+                        initialCellularSpace[Pair(0 + 1, y + 1)], // En bas à droite
                     )
                 } else if (y == 0) {
                     // Bord supérieur
@@ -158,7 +157,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0 + 1)], // En bas
                         initialCellularSpace[Pair(x + 1, tailleY)], // Boucle en bas à droite
                         initialCellularSpace[Pair(x + 1, y)], // À droite
-                        initialCellularSpace[Pair(x + 1, 0 + 1)] // En bas à droite
+                        initialCellularSpace[Pair(x + 1, 0 + 1)], // En bas à droite
                     )
                 } else if (x == tailleX) {
                     // Bord droit
@@ -170,7 +169,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, y + 1)],
                         initialCellularSpace[Pair(0, y - 1)], // Boucle à gauche
                         initialCellularSpace[Pair(0, y)], // Boucle à gauche
-                        initialCellularSpace[Pair(0, y + 1)] // Boucle en bas à gauche
+                        initialCellularSpace[Pair(0, y + 1)], // Boucle en bas à gauche
                     )
                 } else if (y == tailleY) {
                     // Bord inférieur
@@ -182,7 +181,7 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, 0)], // Boucle en haut
                         initialCellularSpace[Pair(x + 1, y - 1)],
                         initialCellularSpace[Pair(x + 1, y)],
-                        initialCellularSpace[Pair(x + 1, 0)] // Boucle en haut à droite
+                        initialCellularSpace[Pair(x + 1, 0)], // Boucle en haut à droite
                     )
                 } else {
                     // Cas général, cellules internes
@@ -194,11 +193,10 @@ class CellularSpace private constructor(
                         initialCellularSpace[Pair(x, y + 1)],
                         initialCellularSpace[Pair(x + 1, y - 1)],
                         initialCellularSpace[Pair(x + 1, y)],
-                        initialCellularSpace[Pair(x + 1, y + 1)]
+                        initialCellularSpace[Pair(x + 1, y + 1)],
                     )
                 }
             }
         }
-
     }
 }

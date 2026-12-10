@@ -26,31 +26,38 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit) {
+    val pages =
+        listOf(
+            OnboardingModel.FirstPage,
+            OnboardingModel.SecondPage,
+            OnboardingModel.ThirdPage,
+            OnboardingModel.FourthPage,
+            OnboardingModel.FifthPage,
+            OnboardingModel.SixthPage,
+            OnboardingModel.SeventhPage,
+            OnboardingModel.EighthPage,
+        )
 
-    val pages = listOf(
-        OnboardingModel.FirstPage, OnboardingModel.SecondPage, OnboardingModel.ThirdPage,
-        OnboardingModel.FourthPage, OnboardingModel.FifthPage, OnboardingModel.SixthPage,
-        OnboardingModel.SeventhPage, OnboardingModel.EighthPage
-    )
-
-    val pagerState = rememberPagerState(initialPage = 0) {
-        pages.size
-    }
-    val buttonState = remember {
-        derivedStateOf {
-            when (pagerState.currentPage) {
-                0 -> listOf("", "Next")
-                1 -> listOf("Back", "Next")
-                2 -> listOf("Back", "Next")
-                3 -> listOf("Back", "Next")
-                4 -> listOf("Back", "Next")
-                5 -> listOf("Back", "Next")
-                6 -> listOf("Back", "Next")
-                7 -> listOf("Back", "Start")
-                else -> listOf("", "")
+    val pagerState =
+        rememberPagerState(initialPage = 0) {
+            pages.size
+        }
+    val buttonState =
+        remember {
+            derivedStateOf {
+                when (pagerState.currentPage) {
+                    0 -> listOf("", "Next")
+                    1 -> listOf("Back", "Next")
+                    2 -> listOf("Back", "Next")
+                    3 -> listOf("Back", "Next")
+                    4 -> listOf("Back", "Next")
+                    5 -> listOf("Back", "Next")
+                    6 -> listOf("Back", "Next")
+                    7 -> listOf("Back", "Start")
+                    else -> listOf("", "")
+                }
             }
         }
-    }
 
     val scope = rememberCoroutineScope()
 
@@ -58,22 +65,22 @@ fun OnboardingScreen(onFinished: () -> Unit) {
         modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
         bottomBar = {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                 horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-
                 Box(
                     modifier = Modifier,
-                    contentAlignment = Alignment.CenterStart
+                    contentAlignment = Alignment.CenterStart,
                 ) {
                     ButtonUi(
-                        modifier = Modifier.alpha(if(buttonState.value[0].isNotEmpty()) 1f else 0f),
+                        modifier = Modifier.alpha(if (buttonState.value[0].isNotEmpty()) 1f else 0f),
                         text = buttonState.value[0],
                         backgroundColor = MaterialTheme.colorScheme.surface,
-                        textColor = MaterialTheme.colorScheme.secondary
+                        textColor = MaterialTheme.colorScheme.secondary,
                     ) {
                         scope.launch {
                             if (pagerState.currentPage > 0) {
@@ -84,24 +91,24 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 }
                 Box(
                     modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     PageIndicator(
                         numberOfPages = pages.size,
                         selectedPage = pagerState.currentPage,
                         space = 5.dp,
-                        selectedLength = 35.dp
+                        selectedLength = 35.dp,
                     )
                 }
 
                 Box(
                     modifier = Modifier,
-                    contentAlignment = Alignment.CenterEnd
+                    contentAlignment = Alignment.CenterEnd,
                 ) {
                     ButtonUi(
                         text = buttonState.value[1],
                         backgroundColor = MaterialTheme.colorScheme.primary,
-                        textColor = MaterialTheme.colorScheme.onPrimary
+                        textColor = MaterialTheme.colorScheme.onPrimary,
                     ) {
                         scope.launch {
                             if (pagerState.currentPage < pages.size - 1) {
@@ -112,13 +119,14 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                         }
                     }
                 }
-
             }
-        }, content = { paddingValues ->
+        },
+        content = { paddingValues ->
             Box(Modifier.padding(paddingValues)) {
                 HorizontalPager(state = pagerState) { index ->
                     OnboardingGraphUI(onboardingModel = pages[index])
                 }
             }
-        })
+        },
+    )
 }

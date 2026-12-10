@@ -8,7 +8,7 @@ suspend fun runGameLoop(
     updateCells: (Set<Pair<Int, Int>>) -> Unit,
     addToCounter: () -> Unit,
     cellularSpace: CellularSpace,
-    speedFlow: StateFlow<Float>
+    speedFlow: StateFlow<Float>,
 ) {
     while (true) {
         // Lire la vitesse actuelle
