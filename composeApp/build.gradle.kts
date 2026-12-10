@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    kotlin("plugin.serialization") version "2.3.0"
+    kotlin("plugin.serialization") version "2.5.0"
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.ksp)
@@ -14,7 +14,12 @@ plugins {
 
 kotlin {
     android {
-        compileSdk = 37
+        compileSdk {
+            version =
+                release(37) {
+                    minorApiLevel = 1
+                }
+        }
         minSdk = 26
         namespace = "kmp.project.gameoflife"
         androidResources.enable = true

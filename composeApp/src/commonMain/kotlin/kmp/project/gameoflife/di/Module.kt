@@ -15,11 +15,11 @@ import kmp.project.gameoflife.ui.pattern.MovablePatternViewModel
 import kmp.project.gameoflife.ui.theme.ThemeViewModel
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.context.startKoin
-import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
+import org.koin.plugin.module.dsl.single
+import org.koin.plugin.module.dsl.viewModel
 
 val appModule =
     module {
@@ -33,19 +33,19 @@ val appModule =
         }
 
         // Services / Repositories
-        singleOf(::PatternRepository)
-        singleOf(::ThemeRepository)
+        single<PatternRepository>()
+        single<ThemeRepository>()
 
         // Use Cases (Logic)
-        factoryOf(::AddAPattern)
-        factoryOf(::DeletePattern)
-        factoryOf(::GetAllPatterns)
+        factory<AddAPattern>()
+        factory<DeletePattern>()
+        factory<GetAllPatterns>()
 
         // ViewModels
-        viewModelOf(::GameOfLifeViewModel)
-        viewModelOf(::ButtonsViewModel)
-        viewModelOf(::MovablePatternViewModel)
-        viewModelOf(::ThemeViewModel)
+        viewModel<GameOfLifeViewModel>()
+        viewModel<ButtonsViewModel>()
+        viewModel<MovablePatternViewModel>()
+        viewModel<ThemeViewModel>()
     }
 
 fun initKoin(config: KoinAppDeclaration? = null) {
