@@ -1,8 +1,8 @@
 package kmp.project.gameoflife.data
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.RoomDatabase
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
 import kmp.project.gameoflife.data.dao.PatternDao
 import kmp.project.gameoflife.data.entity.Pattern
 

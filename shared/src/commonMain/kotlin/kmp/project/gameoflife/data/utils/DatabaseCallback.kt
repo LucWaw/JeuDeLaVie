@@ -1,11 +1,11 @@
 package kmp.project.gameoflife.data.utils
 
-import androidx.room.RoomDatabase
+import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object DatabaseCallback : RoomDatabase.Callback() {
-    override fun onCreate(connection: SQLiteConnection) {
+    override suspend fun onCreate(connection: SQLiteConnection) {
         super.onCreate(connection)
         prepopulate(connection)
     }

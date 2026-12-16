@@ -1,4 +1,4 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -8,26 +8,55 @@ plugins {
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
+    alias(libs.plugins.androidx.room3)
     alias(libs.plugins.composeHotReload)
 }
 
 kotlin {
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64(),
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
+    jvm()
     android {
+        namespace = "kmp.project.gameoflife.shared"
         compileSdk {
             version =
-                release(37) {
-                    minorApiLevel = 1
+                release(
+                    libs.versions.android.compileSdk
+                        .get()
+                        .toInt(),
+                ) {
+                    minorApiLevel =
+                        libs.versions.android.compileSdkMinor
+                            .get()
+                            .toInt()
                 }
         }
-        minSdk = 26
-        namespace = "kmp.project.gameoflife"
-        androidResources.enable = true
-        // Also runs the commonTest tests as Android host (JVM) tests.
-        withHostTest {}
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+        androidResources {
+            enable = true
+        }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
+        withDeviceTestBuilder {
+            sourceSetTreeName = "test"
+        }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
-
-    jvm("desktop")
 
     sourceSets {
         androidMain.dependencies {
@@ -54,8 +83,8 @@ kotlin {
             implementation(libs.koin.annotations)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-            implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
+            implementation(libs.androidx.room3.runtime)
+            implementation(libs.androidx.sqlite.bundled)
             implementation(libs.navigation.compose)
             implementation(libs.androidx.datastore)
             implementation(libs.androidx.datastore.preferences)
@@ -63,42 +92,20 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        // Compose now ships the desktop natives for every OS through its regular
-        // artifacts, so compose.desktop.currentOs is no longer needed.
-        named("desktopMain") {
-            dependencies {
-                implementation(libs.kotlinx.coroutinesSwing)
-            }
-        }
-        named("desktopTest") {
-            dependencies {
-                implementation(libs.ui.test.junit4)
-            }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testRunner)
         }
     }
 }
 
 dependencies {
-    add("kspAndroid", libs.room.compiler)
-    add("kspDesktop", libs.room.compiler)
+    add("kspAndroid", libs.androidx.room3.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
+    add("kspIosArm64", libs.androidx.room3.compiler)
+    add("kspJvm", libs.androidx.room3.compiler)
+    androidRuntimeClasspath(libs.compose.uiTooling)
 }
 
-room {
+room3 {
     schemaDirectory("$projectDir/schemas")
-}
-
-compose.desktop {
-    application {
-        mainClass = "kmp.project.gameoflife.MainKt"
-
-        nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "kmp.project.gameoflife"
-            packageVersion = "1.0.1"
-            windows {
-                shortcut = true
-                iconFile.set(project.file("icon.ico"))
-            }
-        }
-    }
 }

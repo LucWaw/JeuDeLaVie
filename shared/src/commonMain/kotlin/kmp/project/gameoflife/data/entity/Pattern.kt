@@ -1,7 +1,7 @@
 package kmp.project.gameoflife.data.entity
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 import kmp.project.gameoflife.domain.modele.PatternType
 
 @Entity

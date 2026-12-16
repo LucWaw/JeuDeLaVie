@@ -1,6 +1,6 @@
 package kmp.project.gameoflife.di
 
-import androidx.room.RoomDatabase
+import androidx.room3.RoomDatabase
 import kmp.project.gameoflife.data.GameOfLifeDatabase
 import kmp.project.gameoflife.data.repository.ThemeRepository
 import kmp.project.gameoflife.data.repository.service.PatternRepository
@@ -14,6 +14,7 @@ import kmp.project.gameoflife.ui.game.ButtonsViewModel
 import kmp.project.gameoflife.ui.pattern.MovablePatternViewModel
 import kmp.project.gameoflife.ui.theme.ThemeViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module

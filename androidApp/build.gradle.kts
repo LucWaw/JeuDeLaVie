@@ -61,7 +61,6 @@ android {
                 .toInt()
         versionCode = 11
         versionName = "11.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging {
         resources {

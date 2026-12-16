@@ -35,8 +35,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import coil3.ImageLoader
 import coil3.compose.rememberAsyncImagePainter
 import coil3.gif.AnimatedImageDecoder
@@ -55,6 +55,7 @@ import gameoflife.shared.generated.resources.page7
 import gameoflife.shared.generated.resources.settings_24px
 import kmp.project.gameoflife.data.GameOfLifeDatabase
 import kmp.project.gameoflife.di.ToastManager
+import kmp.project.gameoflife.shared.R
 import kmp.project.gameoflife.ui.onboard.OnboardingUtils
 import kmp.project.gameoflife.ui.theme.DarkColorScheme
 import kmp.project.gameoflife.ui.theme.LightColorScheme

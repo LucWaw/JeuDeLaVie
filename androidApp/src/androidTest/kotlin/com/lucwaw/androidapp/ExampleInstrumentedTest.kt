@@ -17,6 +17,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.lucwaw.androidapp.test", appContext.packageName)
+        assertEquals("kmp.project.gameoflife", appContext.packageName)
     }
 }
