@@ -95,6 +95,9 @@ kotlin {
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }
+        named("jvmTest").dependencies {
+            implementation(libs.ui.test.junit4)
+        }
     }
 }
 
