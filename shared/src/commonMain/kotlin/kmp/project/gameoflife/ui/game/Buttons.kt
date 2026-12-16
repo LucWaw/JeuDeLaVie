@@ -18,16 +18,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import gameoflife.composeapp.generated.resources.Res
-import gameoflife.composeapp.generated.resources.baseline_pause_24
-import gameoflife.composeapp.generated.resources.delete_24px
-import gameoflife.composeapp.generated.resources.delete_forever_24px
-import gameoflife.composeapp.generated.resources.delete_selected_patterns_confirmation
-import gameoflife.composeapp.generated.resources.delete_selected_patterns_title
-import gameoflife.composeapp.generated.resources.edit_24px
-import gameoflife.composeapp.generated.resources.no
-import gameoflife.composeapp.generated.resources.play_arrow_24px
-import gameoflife.composeapp.generated.resources.yes
+import gameoflife.shared.generated.resources.Res
+import gameoflife.shared.generated.resources.baseline_pause_24
+import gameoflife.shared.generated.resources.delete_24px
+import gameoflife.shared.generated.resources.delete_forever_24px
+import gameoflife.shared.generated.resources.delete_selected_patterns_confirmation
+import gameoflife.shared.generated.resources.delete_selected_patterns_title
+import gameoflife.shared.generated.resources.edit_24px
+import gameoflife.shared.generated.resources.no
+import gameoflife.shared.generated.resources.play_arrow_24px
+import gameoflife.shared.generated.resources.yes
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

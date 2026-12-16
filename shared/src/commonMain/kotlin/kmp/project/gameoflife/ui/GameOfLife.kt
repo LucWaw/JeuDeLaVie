@@ -26,9 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import gameoflife.composeapp.generated.resources.Res
-import gameoflife.composeapp.generated.resources.info_24px
-import gameoflife.composeapp.generated.resources.settings_24px
+import gameoflife.shared.generated.resources.Res
+import gameoflife.shared.generated.resources.info_24px
+import gameoflife.shared.generated.resources.settings_24px
 import kmp.project.gameoflife.excludeSystemBackGesture
 import kmp.project.gameoflife.ui.board.Board
 import kmp.project.gameoflife.ui.game.Buttons

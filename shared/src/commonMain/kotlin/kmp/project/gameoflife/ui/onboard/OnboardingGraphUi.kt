@@ -19,12 +19,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import gameoflife.composeapp.generated.resources.Res
-import gameoflife.composeapp.generated.resources.onboarding_color_and
-import gameoflife.composeapp.generated.resources.onboarding_color_custom
-import gameoflife.composeapp.generated.resources.onboarding_color_explanation_prefix
-import gameoflife.composeapp.generated.resources.onboarding_color_fixed
-import gameoflife.composeapp.generated.resources.onboarding_color_moving
+import gameoflife.shared.generated.resources.Res
+import gameoflife.shared.generated.resources.onboarding_color_and
+import gameoflife.shared.generated.resources.onboarding_color_custom
+import gameoflife.shared.generated.resources.onboarding_color_explanation_prefix
+import gameoflife.shared.generated.resources.onboarding_color_fixed
+import gameoflife.shared.generated.resources.onboarding_color_moving
 import kmp.project.gameoflife.GifImage
 import org.jetbrains.compose.resources.stringResource
 

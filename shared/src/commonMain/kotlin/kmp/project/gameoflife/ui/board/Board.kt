@@ -31,9 +31,9 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import gameoflife.composeapp.generated.resources.Res
-import gameoflife.composeapp.generated.resources.fullscreen_24px
-import gameoflife.composeapp.generated.resources.show_whole_grid
+import gameoflife.shared.generated.resources.Res
+import gameoflife.shared.generated.resources.fullscreen_24px
+import gameoflife.shared.generated.resources.show_whole_grid
 import kmp.project.gameoflife.ui.GameUiState
 import kmp.project.gameoflife.ui.draganddrop.CustomDropTarget
 import org.jetbrains.compose.resources.painterResource
