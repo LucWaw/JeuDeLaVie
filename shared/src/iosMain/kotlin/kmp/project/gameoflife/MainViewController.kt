@@ -2,8 +2,9 @@ package kmp.project.gameoflife
 
 import androidx.compose.ui.window.ComposeUIViewController
 import kmp.project.gameoflife.di.initKoin
+import platform.UIKit.UIViewController
 
-fun MainViewController() = ComposeUIViewController {
+fun mainViewController(): UIViewController {
     initKoin()
-    App()
+    return ComposeUIViewController { App() }
 }
