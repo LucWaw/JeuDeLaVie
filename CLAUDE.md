@@ -38,3 +38,18 @@ Language: write all new code, identifiers, code comments, commit messages and PR
 ## Room schema
 
 Schemas are exported to `shared/schemas/` (Room 3). When changing the `Pattern` entity or DB version, add a migration and commit the regenerated schema JSON (currently version 1, `schemas/.../1.json`).
+
+## Kotlin Multiplatform library selection
+
+When adding or recommending Kotlin Multiplatform dependencies,
+query the klibs.io MCP (https://api.klibs.io/mcp) before choosing a library.
+
+Use it to verify dependency metadata:
+
+- supported targets,
+- maven coordinate,
+- latest versions or latest stable versions,
+- license,
+- maintenance/activity signals,
+- comparable alternatives
+- etc.

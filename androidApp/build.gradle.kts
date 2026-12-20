@@ -14,23 +14,12 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.material3.window.size.class1)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.compose.uiToolingPreview)
-    implementation(libs.androidx.compose.material3)
-
-    implementation(libs.androidx.core.ktx)
-
+    implementation(libs.material3.window.size.class1)
     implementation(libs.koin.android)
 
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    implementation(libs.compose.uiToolingPreview)
+    debugImplementation(libs.compose.uiTooling)
 }
 
 android {
